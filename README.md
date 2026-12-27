@@ -1,5 +1,7 @@
 # Nidaria
 
+**Demo:** https://nidaria.vercel.app
+
 **EN.** Demo online shop with a management dashboard. The brand, products and sales are made up. The interface is in Spanish.
 **ES.** Tienda en línea de demostración con panel de gestión. La marca, los productos y las ventas son inventados.
 
@@ -19,4 +21,4 @@ npm test
 
 ## Publicar en Vercel
 
-Importa el repositorio en vercel.com/new y pulsa **Deploy**. `vercel.json` ya trae la configuración. No agregues ninguna clave: publicada, la demo usa las respuestas automáticas.
+Está en https://nidaria.vercel.app. Se subió como archivo, así que un `git push` no la actualiza sola: en vercel.com/new sube un `.zip` de esta carpeta, sin `node_modules` ni `dist`, y elige **Deploy to an existing project instead**. `vercel.json` ya trae la configuración. No agregues ninguna clave: publicada, la demo usa las respuestas automáticas.
