@@ -2,125 +2,133 @@
 @import '@fontsource-variable/figtree/wght.css';
 @import 'tailwindcss';
 
+/* Nidaria de noche: verde profundo de fondo, ámbar de vela para lo que se toca y coral para las promociones. */
 @theme {
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
-  --color-vino: #0f5450;
-  --color-vino-hondo: #0a3d3b;
-  --color-tinto: #0a2c2e;
+  /* Superficies, de la más honda a la más alta. */
+  --color-tinto: #061211;
+  --color-perla: #0a1a19;
+  --color-capa: #102524;
+  --color-alta: #18322f;
+  --color-linea: #28413e;
+  /* Texto. `nube` va siempre sobre fotos o fondos oscuros; `tinta` es el texto normal. */
+  --color-nube: #f8f3e8;
+  --color-tinta: #f2eee5;
+  --color-humo: #a9bbb5;
+  /* Acento: sobre él siempre va texto `tinto`. */
+  --color-vino: #f4b942;
   --color-champan: #f4b942;
-  --color-ocre: #8a5a00;
-  --color-perla: #e8efed;
-  --color-nube: #f5faf8;
-  --color-linea: #c6d5d1;
-  --color-tinta: #10282a;
-  --color-humo: #4a6163;
-  --color-bien: #2c6a49;
-  --color-alerta: #8a5200;
-  --radius-card: 1.5rem;
+  --color-coral: #f58a6a;
+  --color-bien: #8bd6aa;
+  --color-alerta: #ffc887;
+  --color-error: #ff9d8c;
+  --radius-card: 1.1rem;
   --ease-suave: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --ease-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
-  /* Zonas del iPhone que no se deben tapar: isla dinámica y barra de inicio. En los demás equipos valen 0. */
-  :root { --arriba: env(safe-area-inset-top, 0px); --abajo: env(safe-area-inset-bottom, 0px); }
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
-  body { background: var(--color-perla); color: var(--color-tinta); font-family: var(--font-sans); font-size: 1rem; line-height: 1.55; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+  /* Zonas del iPhone que no se deben tapar: isla dinámica y barra de inicio. En los demás equipos valen 0.
+     `--barra` es el alto de la barra de compra cuando está a la vista. */
+  :root { color-scheme: dark; --arriba: env(safe-area-inset-top, 0px); --abajo: env(safe-area-inset-bottom, 0px); --barra: 0px; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; background: var(--color-perla); }
+  body { background: var(--color-perla); color: var(--color-tinta); font-family: var(--font-sans); font-size: 1rem; line-height: 1.55; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
   h1, h2, h3 { text-wrap: balance; }
-  h1, h2 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+  p { text-wrap: pretty; }
+  h1, h2 { font-family: var(--font-display); font-weight: 640; letter-spacing: -0.022em; line-height: 1.06; }
   button, a, label, summary { touch-action: manipulation; }
   button:not(:disabled), summary { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--color-vino); outline-offset: 3px; border-radius: 0.5rem; }
-  ::selection { background: var(--color-vino); color: var(--color-nube); }
+  ::selection { background: var(--color-vino); color: var(--color-tinto); }
+  /* Dentro de una fila, cada versión de la foto contaba como un elemento más y corría la imagen. */
+  picture > source { display: none; }
   dialog { margin: 0; padding: 0; border: 0; max-width: none; max-height: none; color: inherit; background: transparent; }
-  dialog::backdrop { background: rgb(10 44 46 / 0.45); animation: aparece 0.2s both; }
+  dialog::backdrop { background: rgb(3 9 9 / 0.66); animation: aparece 0.25s both; }
   body:has(dialog[open]) { overflow: hidden; }
 }
 
 @layer components {
-  /* Malla de degradados: solo radial-gradient, sin filtros, para no castigar celulares sencillos. */
-  .mesh { position: relative; isolation: isolate; }
-  .mesh::before {
-    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform;
-    background:
-      radial-gradient(46rem 38rem at 8% 6%, #bfe0d6 0, transparent 68%),
-      radial-gradient(42rem 40rem at 98% 22%, #fbe3b0 0, transparent 66%),
-      radial-gradient(40rem 36rem at 80% 88%, #cfdcef 0, transparent 68%),
-      radial-gradient(38rem 34rem at 12% 92%, #dcefe6 0, transparent 66%),
-      var(--color-perla);
-  }
-  .mesh-hondo {
-    background:
-      radial-gradient(60% 50% at 82% 18%, #187a70 0, transparent 70%),
-      radial-gradient(55% 45% at 12% 30%, #0d4a52 0, transparent 72%),
-      radial-gradient(60% 45% at 70% 92%, #b96f2c 0, transparent 70%),
-      radial-gradient(50% 40% at 8% 96%, #14506b 0, transparent 70%),
-      var(--color-tinto);
-  }
+  .mesh { position: relative; isolation: isolate; background: var(--color-perla); }
+  .mesh-hondo { background: var(--color-tinto); }
 
-  .glass {
-    background: linear-gradient(140deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.3));
-    border: 1px solid rgb(255 255 255 / 0.7);
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 18px 40px -24px rgb(10 61 59 / 0.35);
-  }
-  .glass-hondo {
-    background: linear-gradient(140deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.05));
-    border: 1px solid rgb(255 255 255 / 0.2);
-  }
+  .glass { background: var(--color-capa); border: 1px solid rgb(255 255 255 / 0.07); }
+  .glass-hondo { background: rgb(6 18 17 / 0.5); border: 1px solid rgb(255 255 255 / 0.18); }
   /* Desenfoque real: solo en las barras que flotan sobre el contenido. En cada tarjeta frenaba el desplazamiento del celular. */
-  .frost { -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
-  .frost.glass { background: linear-gradient(140deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.5)); }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .frost.glass { background: rgb(245 250 248 / 0.94); } .frost.glass-hondo { background: rgb(10 52 54 / 0.9); } }
+  .frost { -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); }
+  .frost.glass { background: rgb(13 31 30 / 0.86); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .frost.glass { background: rgb(13 31 30 / 0.97); } .frost.glass-hondo { background: rgb(6 18 17 / 0.9); } }
 
-  /* Neumorfismo: relieve claro/oscuro, y se hunde al presionar. */
-  .neu {
-    background: linear-gradient(145deg, #f4faf8, #dbe6e3); color: var(--color-vino);
-    border: 1px solid rgb(255 255 255 / 0.55);
-    box-shadow: 5px 5px 12px rgb(110 140 136 / 0.38), -5px -5px 12px rgb(255 255 255 / 0.85);
-    transition: box-shadow 0.18s, scale 0.18s;
-  }
-  .neu:hover:not(:disabled) { box-shadow: 3px 3px 8px rgb(110 140 136 / 0.4), -3px -3px 8px rgb(255 255 255 / 0.9); }
-  .neu:active:not(:disabled), .neu[aria-pressed='true'], .neu[aria-checked='true'], .neu-in {
-    background: #dde8e5; box-shadow: inset 4px 4px 9px rgb(110 140 136 / 0.42), inset -4px -4px 9px rgb(255 255 255 / 0.85);
-  }
-  .neu-vino {
-    background: linear-gradient(145deg, #157069, #0b4643); color: #fff8f2; border: 1px solid #126059;
-    box-shadow: 5px 5px 14px rgb(40 90 86 / 0.42), -4px -4px 10px rgb(255 255 255 / 0.6), inset 1px 1px 1px rgb(255 255 255 / 0.28);
-    transition: box-shadow 0.18s, scale 0.18s;
-  }
-  .neu-vino:active:not(:disabled) { box-shadow: inset 4px 4px 10px rgb(2 26 26 / 0.55), inset -3px -3px 8px rgb(60 170 155 / 0.35); scale: 0.99; }
-  .sobre-hondo .neu-vino { box-shadow: 6px 6px 16px rgb(2 18 18 / 0.55), -4px -4px 12px rgb(70 180 165 / 0.22), inset 1px 1px 1px rgb(255 255 255 / 0.3); }
-  .sobre-hondo .neu { box-shadow: 6px 6px 16px rgb(2 18 18 / 0.5), -4px -4px 12px rgb(255 255 255 / 0.1); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0.6rem 1.4rem; border-radius: 999px; font-weight: 500; line-height: 1.2; text-align: center; }
+  /* Tres piezas: `neu` = secundaria, `neu-vino` = principal, `neu-in` = hueco (campos, contadores, progreso). */
+  .neu { background: rgb(255 255 255 / 0.07); color: var(--color-tinta); border: 1px solid rgb(255 255 255 / 0.13); transition: background-color 0.18s, border-color 0.18s, color 0.18s, scale 0.18s; }
+  .neu:hover:not(:disabled) { background: rgb(255 255 255 / 0.13); border-color: rgb(255 255 255 / 0.24); }
+  .neu[aria-pressed='true'], .neu[aria-checked='true'], .neu:has(:checked) { background: var(--color-tinta); border-color: var(--color-tinta); color: var(--color-tinto); }
+  .neu:has(:checked) .text-humo { color: #43524f; }
+  .neu-in { background: rgb(3 10 10 / 0.42); border: 1px solid rgb(255 255 255 / 0.1); }
+  .neu-vino { background: var(--color-vino); color: var(--color-tinto); border: 1px solid var(--color-vino); transition: background-color 0.18s, border-color 0.18s, scale 0.18s; }
+  .neu-vino:hover:not(:disabled) { background: #ffcd66; border-color: #ffcd66; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0.6rem 1.4rem; border-radius: 0.85rem; font-weight: 560; line-height: 1.2; text-align: center; }
   .btn:active:not(:disabled), .icon-btn:active:not(:disabled) { scale: 0.97; }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .icon-btn { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; flex: none; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .icon-btn { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 0.85rem; flex: none; }
+  .enlace { font-weight: 560; text-decoration: underline; text-decoration-color: var(--color-vino); text-decoration-thickness: 2px; text-underline-offset: 0.35em; transition: color 0.18s; }
+  .enlace:hover { color: var(--color-vino); }
 
-  .field { width: 100%; min-height: 3rem; padding: 0.6rem 1rem; border-radius: 0.9rem; border: 1px solid var(--color-linea); background: rgb(255 255 255 / 0.75); font-size: 1rem; }
+  .field { width: 100%; min-height: 3rem; padding: 0.6rem 1rem; border-radius: 0.85rem; border: 1px solid #3b5652; background: rgb(3 10 10 / 0.36); color: var(--color-tinta); font-size: 1rem; }
+  .field::placeholder { color: var(--color-humo); opacity: 1; }
+  .field:is(select) { appearance: none; padding-right: 2.6rem; background: rgb(3 10 10 / 0.36) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a9bbb5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 1rem center; }
+  .field option { background: var(--color-capa); color: var(--color-tinta); }
   .field:is([type='date'], [type='month']) { appearance: none; min-width: 0; text-align: left; }
-  .field:focus { outline: 2px solid var(--color-vino); outline-offset: 1px; background: #fff; }
-  .field[aria-invalid='true'] { border-color: #a3262f; }
-  .label { display: block; font-weight: 500; font-size: 0.95rem; margin-bottom: 0.35rem; }
+  .field:focus { outline: 2px solid var(--color-vino); outline-offset: 1px; }
+  .field[aria-invalid='true'] { border-color: var(--color-error); }
+  /* Casillas y botones de opción con los colores de la tienda. */
+  .marca { appearance: none; flex: none; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border: 1.5px solid #5d7d77; border-radius: 0.4rem; background: rgb(3 10 10 / 0.42); cursor: pointer; transition: background-color 0.18s, border-color 0.18s; }
+  .marca[type='radio'] { border-radius: 999px; }
+  .marca::after { content: ''; width: 0.62rem; height: 0.62rem; border-radius: 999px; background: var(--color-tinto); scale: 0; transition: scale 0.2s var(--ease-suave); }
+  .marca[type='checkbox']::after { width: 0.85rem; height: 0.85rem; border-radius: 0; clip-path: polygon(14% 48%, 0 62%, 40% 98%, 100% 24%, 86% 11%, 39% 70%); }
+  .marca:checked { background: var(--color-vino); border-color: var(--color-vino); }
+  .marca:checked::after { scale: 1; }
+  @media (forced-colors: active) { .marca { appearance: auto; } .marca::after { content: none; } }
+  .label { display: block; font-weight: 540; font-size: 0.95rem; margin-bottom: 0.35rem; }
 
-  .layer { transform: translate3d(calc(var(--px, 0) * var(--d, 0) * 1px), calc(var(--py, 0) * var(--d, 0) * 1px + var(--sy, 0) * var(--s, 0) * 1px), 0); will-change: transform; }
-  .panel-in { animation: panel 0.36s var(--ease-suave) both; }
-  .panel-left { animation: panel-left 0.36s var(--ease-suave) both; }
-  .sheet-in { animation: sheet 0.32s var(--ease-suave) both; }
-  /* Salidas: 190 ms, igual que EXIT en ui.tsx. */
+  /* La foto llena la casilla y se apaga hacia el nombre. */
+  .velo-abajo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(5 14 13 / 0.92) 0, rgb(5 14 13 / 0.62) 22%, rgb(5 14 13 / 0.08) 55%, transparent); }
+  /* Portada: la foto se funde con el fondo por donde va el texto. */
+  .velo-portada { background: linear-gradient(to top, var(--color-perla) 0, rgb(10 26 25 / 0.55) 16%, transparent 40%), linear-gradient(to bottom, rgb(6 18 17 / 0.72), transparent 9rem); }
+  @media (min-width: 64rem) { .velo-portada { background: linear-gradient(to top, var(--color-perla) 0, transparent 26%), linear-gradient(to bottom, rgb(6 18 17 / 0.66), transparent 10rem), linear-gradient(to right, rgb(6 18 17 / 0.72) 0, rgb(6 18 17 / 0.3) 34%, transparent 58%); } }
+  .foto-portada { animation: llega 1.6s var(--ease-suave) both; }
+  /* Luz de la vela sobre la mesa. Solo cambia la opacidad: no recalcula nada. */
+  .llama { background: radial-gradient(closest-side, rgb(255 178 84 / 0.34), rgb(255 158 66 / 0.12) 55%, transparent); mix-blend-mode: screen; animation: llama 5.5s ease-in-out infinite; }
+
+  .panel-in { animation: panel 0.46s var(--ease-cajon) both; }
+  .panel-left { animation: panel-left 0.46s var(--ease-cajon) both; }
+  .sheet-in { animation: sheet 0.4s var(--ease-cajon) both; }
+  /* Salidas: 220 ms, igual que EXIT en ui.tsx. */
   .leaving { pointer-events: none; }
-  .leaving::backdrop { animation: aparece 0.19s ease-in reverse both; }
-  .leaving > .panel-in { animation: panel-out 0.19s ease-in both; }
-  .leaving > .panel-left { animation: panel-left-out 0.19s ease-in both; }
-  .leaving > .sheet-in { animation: sheet-out 0.19s ease-in both; }
-  /* Opciones del menú: entran una tras otra, y una línea dorada marca dónde está la persona. */
-  .menu-item { position: relative; animation: menu-item 0.4s var(--ease-suave) calc(0.08s + var(--i, 0) * 0.035s) backwards; transition: color 0.2s, padding-left 0.25s var(--ease-suave); }
-  .menu-item::before { content: ''; position: absolute; left: 0; top: 50%; width: 0.9rem; height: 1px; background: var(--color-ocre); scale: 0 1; transform-origin: left; transition: scale 0.25s var(--ease-suave); }
-  .menu-item:active, .menu-item[aria-current='page'] { padding-left: 1.5rem; color: var(--color-vino); }
-  .menu-item:active::before, .menu-item[aria-current='page']::before { scale: 1; }
-  .nav-link { position: relative; }
-  .nav-link::after { content: ''; position: absolute; inset: auto 0 0.3rem; height: 1px; background: currentColor; scale: 0 1; transition: scale 0.3s var(--ease-suave); }
+  .leaving::backdrop { animation: aparece 0.22s ease-in reverse both; }
+  .leaving > .panel-in { animation: panel-out 0.22s ease-in both; }
+  .leaving > .panel-left { animation: panel-left-out 0.22s ease-in both; }
+  .leaving > .sheet-in { animation: sheet-out 0.22s ease-in both; }
+  /* Opciones del menú: entran una tras otra. */
+  .menu-item { animation: menu-item 0.42s var(--ease-suave) calc(0.08s + var(--i, 0) * 0.035s) backwards; transition: color 0.2s; }
+  .menu-item:active, .menu-item[aria-current='page'] { color: var(--color-vino); }
+  .nav-link { position: relative; transition: color 0.2s; }
+  .nav-link::after { content: ''; position: absolute; inset: auto 0 0.2rem; height: 2px; border-radius: 2px; background: var(--color-vino); scale: 0 1; transition: scale 0.3s var(--ease-suave); }
   .nav-link:hover::after, .nav-link[aria-current='page']::after { scale: 1; }
   .pop { animation: pop 0.35s var(--ease-suave); }
+
+  /* Preguntas que se abren con suavidad donde el navegador lo permite. */
+  .pliegue::details-content { block-size: 0; overflow: clip; transition: block-size 0.32s var(--ease-suave), content-visibility 0.32s allow-discrete; }
+  .pliegue[open]::details-content { block-size: auto; }
+  @supports (interpolate-size: allow-keywords) { .pliegue { interpolate-size: allow-keywords; } }
+
+  /* Lo que va apareciendo al bajar. Lo maneja el navegador, sin código; donde no existe, todo se ve desde el principio. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .asoma { animation: asoma linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+      .asoma-foto { animation: asoma-foto linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    }
+  }
 }
 @utility no-bar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 
@@ -133,6 +141,10 @@
 @keyframes menu-item { from { translate: -1rem 0; opacity: 0; } }
 @keyframes pop { from { scale: 0.5; } 60% { scale: 1.15; } }
 @keyframes aparece { from { opacity: 0; } }
+@keyframes llega { from { opacity: 0; scale: 1.05; } }
+@keyframes asoma { from { opacity: 0; translate: 0 2rem; } }
+@keyframes asoma-foto { from { scale: 1.14; } }
+@keyframes llama { 0%, 100% { opacity: 0.62; } 18% { opacity: 0.9; } 31% { opacity: 0.7; } 52% { opacity: 1; } 67% { opacity: 0.76; } 84% { opacity: 0.94; } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

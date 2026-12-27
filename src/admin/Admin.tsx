@@ -30,14 +30,14 @@ export default function Admin() {
   return (
     <div className="mesh min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
       <aside className="glass frost fixed inset-x-3 bottom-[max(0.6rem,env(safe-area-inset-bottom))] z-30 rounded-[1.6rem] lg:sticky lg:inset-auto lg:top-4 lg:m-4 lg:mr-0 lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:p-4">
-        <img src="/marca/logo-vino.svg" alt="Nidaria" width="874" height="200" className="mb-8 hidden h-auto w-36 px-2 pt-3 lg:block" />
+        <img src="/marca/logo.svg" alt="Nidaria" width="874" height="200" className="mb-8 hidden h-auto w-36 px-2 pt-3 lg:block" />
         <nav className="relative grid grid-cols-5 lg:flex lg:flex-col lg:gap-1" aria-label="Panel" style={{ '--i': current } as CSSProperties}>
           {/* Una sola marca que se desliza hasta la sección elegida. */}
           {current >= 0 && <span aria-hidden="true" className="neu-in absolute top-0 left-0 h-16 w-1/5 translate-x-[calc(var(--i)*100%)] rounded-[1.4rem] transition-transform duration-300 ease-suave lg:h-12 lg:w-full lg:translate-x-0 lg:translate-y-[calc(var(--i)*3.25rem)] lg:rounded-2xl" />}
           {tabs.map(({ to, label, icon: Icon, end, badge }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => `relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-[1.4rem] text-[0.8rem] transition-colors duration-300 lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-2xl lg:px-4 lg:text-base ${isActive ? 'font-semibold text-vino' : 'text-humo'}`}>
               <Icon size={21} strokeWidth={1.8} />{label}
-              {!!badge && <span className="absolute top-1.5 left-[calc(50%+0.5rem)] min-w-5 rounded-full bg-vino px-1 text-center text-xs leading-5 text-nube tabular-nums lg:static lg:ml-auto"><span className="sr-only">Por atender: </span>{badge}</span>}
+              {!!badge && <span className="absolute top-1.5 left-[calc(50%+0.5rem)] min-w-5 rounded-full bg-vino px-1 text-center text-xs leading-5 font-semibold text-tinto tabular-nums lg:static lg:ml-auto"><span className="sr-only">Por atender: </span>{badge}</span>}
             </NavLink>
           ))}
         </nav>
@@ -73,13 +73,13 @@ function AccountLogin() {
   return (
     <div className="mesh grid min-h-dvh place-items-center px-4">
       <form className="glass w-full max-w-sm rounded-card p-7" onSubmit={(e) => { e.preventDefault(); void enter() }}>
-        <img src="/marca/logo-vino.svg" alt="Nidaria" width="874" height="200" className="mx-auto h-9 w-auto" />
+        <img src="/marca/logo.svg" alt="Nidaria" width="874" height="200" className="mx-auto h-9 w-auto" />
         <h1 className="mt-6 text-center text-3xl">Panel de gestión</h1>
         <label className="label mt-6" htmlFor="correo">Correo</label>
         <input id="correo" className="field" type="email" autoComplete="username" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} />
         <label className="label mt-4" htmlFor="clave">Contraseña</label>
         <input id="clave" className="field" type="password" autoComplete="current-password" value={password} aria-invalid={!!error} onChange={(e) => setPassword(e.target.value)} />
-        {error && <p role="alert" className="mt-2 text-sm text-[#a3262f]">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-sm text-error">{error}</p>}
         <button type="submit" className="btn neu-vino mt-5 w-full" disabled={!email || !password || busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
         {!PANEL ? <Link to="/" className="mt-4 block py-2 text-center text-humo hover:underline">Volver a la tienda</Link>
           : !installed() && <Link to="/instalar" className="mt-4 block py-2 text-center text-vino underline underline-offset-4">Instalar en mi celular</Link>}
@@ -93,12 +93,12 @@ function Login() {
   return (
     <div className="mesh grid min-h-dvh place-items-center px-4">
       <form className="glass w-full max-w-sm rounded-card p-7" onSubmit={(e) => { e.preventDefault(); store.signIn(who, pin).catch(() => { setBad(true); setPin('') }) }}>
-        <img src="/marca/logo-vino.svg" alt="Nidaria" width="874" height="200" className="mx-auto h-9 w-auto" />
+        <img src="/marca/logo.svg" alt="Nidaria" width="874" height="200" className="mx-auto h-9 w-auto" />
         <h1 className="mt-6 text-center text-3xl">¿Quién entra?</h1>
         <div className="mt-5 grid grid-cols-2 gap-4">{owners.map((o) => <button key={o.id} type="button" aria-pressed={who === o.id} onClick={() => setWho(o.id)} className={`neu min-h-16 rounded-2xl px-3 ${who === o.id ? 'font-semibold' : ''}`}>{o.name}</button>)}</div>
         <label className="label mt-6" htmlFor="pin">PIN</label>
         <input id="pin" className="field text-center text-2xl tracking-[0.4em]" type="password" inputMode="numeric" autoComplete="off" maxLength={8} value={pin} aria-invalid={bad} aria-describedby="pin-info" onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); setBad(false) }} />
-        <p id="pin-info" className={`mt-2 text-sm ${bad ? 'text-[#a3262f]' : 'text-humo'}`} role={bad ? 'alert' : undefined}>{bad ? 'Ese PIN no es correcto. Intenta de nuevo.' : 'Demostración: entra con el PIN 1234.'}</p>
+        <p id="pin-info" className={`mt-2 text-sm ${bad ? 'text-error' : 'text-humo'}`} role={bad ? 'alert' : undefined}>{bad ? 'Ese PIN no es correcto. Intenta de nuevo.' : 'Demostración: entra con el PIN 1234.'}</p>
         <button type="submit" className="btn neu-vino mt-5 w-full" disabled={!pin}>Entrar</button>
         <Link to="/" className="mt-4 block py-2 text-center text-humo hover:underline">Volver a la tienda</Link>
       </form>

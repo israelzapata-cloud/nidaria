@@ -4,12 +4,13 @@ import { ShopLayout } from './shop/ShopLayout.tsx'
 import { Home } from './shop/Home.tsx'
 import { Catalog } from './shop/Catalog.tsx'
 import { ProductPage } from './shop/ProductPage.tsx'
-import { Checkout } from './shop/Checkout.tsx'
-import { OrderPage } from './shop/OrderPage.tsx'
-import { InstallPage } from './shop/InstallPage.tsx'
 import { PANEL } from './lib/site.ts'
 import { Toaster } from './ui/toast.tsx'
 
+// Lo que no se necesita al llegar se descarga cuando se abre.
+const Checkout = lazy(() => import('./shop/Checkout.tsx').then((m) => ({ default: m.Checkout })))
+const OrderPage = lazy(() => import('./shop/OrderPage.tsx').then((m) => ({ default: m.OrderPage })))
+const InstallPage = lazy(() => import('./shop/InstallPage.tsx').then((m) => ({ default: m.InstallPage })))
 // La tienda publicada no incluye el panel: ese código solo está en el sitio del equipo.
 const Admin = import.meta.env.VITE_SITIO === 'tienda' ? null : lazy(() => import('./admin/Admin.tsx'))
 
@@ -37,7 +38,7 @@ export function App() {
       <ScrollManager />
       <Routes>
         {Admin && <Route path="/admin/*" element={<Suspense fallback={<div className="mesh min-h-dvh grid place-items-center text-humo">Abriendo el panel…</div>}><Admin /></Suspense>} />}
-        {PANEL ? <><Route path="/instalar" element={<div className="mesh min-h-dvh pb-12"><InstallPage /></div>} /><Route path="*" element={<Navigate to="/admin" replace />} /></> : <Route element={<ShopLayout />}>
+        {PANEL ? <><Route path="/instalar" element={<div className="mesh min-h-dvh pb-12"><Suspense><InstallPage /></Suspense></div>} /><Route path="*" element={<Navigate to="/admin" replace />} /></> : <Route element={<ShopLayout />}>
           <Route index element={<Home />} />
           <Route path="tienda" element={<Catalog />} />
           <Route path="producto/:id" element={<ProductPage />} />

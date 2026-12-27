@@ -27,7 +27,7 @@ export function Toaster() {
   }, [m])
   return (
     <div ref={ref} popover="manual" aria-live="polite" className="pointer-events-none fixed inset-x-0 top-auto bottom-[calc(6rem+var(--abajo))] m-0 h-auto w-auto justify-center overflow-visible border-0 bg-transparent px-4 open:flex">
-      {m && <p key={m.id} className={`sheet-in rounded-full px-5 py-3 text-center text-nube shadow-xl ${m.bad ? 'bg-[#8c1d27]' : 'bg-tinta'}`}>{m.text}</p>}
+      {m && <p key={m.id} className={`sheet-in rounded-2xl px-5 py-3 text-center font-medium shadow-2xl ${m.bad ? 'bg-[#7c231b] text-nube' : 'bg-tinta text-tinto'}`}>{m.text}</p>}
     </div>
   )
 }

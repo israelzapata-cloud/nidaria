@@ -51,7 +51,7 @@ export function Dashboard({ owner }: { owner: Owner }) {
       </div>
 
       {hasDemo(db) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-champan bg-[#fbf3df] p-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-vino/45 bg-vino/10 p-4 sm:px-6">
           <p className="max-w-prose">Las ventas y los gastos que ves son de ejemplo, para que conozcas el panel.</p>
           <ConfirmButton confirm="Sí, borrar ejemplos" onConfirm={() => void attempt(clearDemo, 'Listo, las cuentas empiezan en cero')}>Empezar en limpio</ConfirmButton>
         </div>
@@ -66,7 +66,7 @@ export function Dashboard({ owner }: { owner: Owner }) {
           <ul className="divide-y divide-linea">{soon.slice(0, 5).map(({ product: p, variant: v, lot: l, days }) => (
             <li key={l.id}><Link to={`/admin/productos/${p.id}`} className="flex min-h-13 items-center justify-between gap-3 py-2">
               <span>{p.name}{p.variantKind && `, ${v.name}`}<span className="block text-sm text-humo">{l.qty} {l.qty === 1 ? 'unidad' : 'unidades'}, lote {l.code || 'sin código'}, {days < 0 ? 'venció' : 'vence'} el {dayLabel(l.expires!)}</span></span>
-              <span className={`flex-none ${days < 0 ? 'font-medium text-[#a3262f]' : 'text-alerta'}`}>{days < 0 ? 'Vencido' : days === 0 ? 'Vence hoy' : days === 1 ? 'Mañana' : `${days} días`}</span>
+              <span className={`flex-none ${days < 0 ? 'font-medium text-error' : 'text-alerta'}`}>{days < 0 ? 'Vencido' : days === 0 ? 'Vence hoy' : days === 1 ? 'Mañana' : `${days} días`}</span>
             </Link></li>
           ))}</ul>
           {soon[0]!.days < 0 && <p className="mt-3 text-humo">Lo vencido ya no se vende. Sepáralo y quita el lote en el producto.</p>}
@@ -84,7 +84,7 @@ export function Dashboard({ owner }: { owner: Owner }) {
           {items.length ? <ul className="divide-y divide-linea">{items.map((i) => <li key={i.text}><Link to={i.to} className="flex min-h-13 items-center justify-between gap-3 py-2">{i.text}<ChevronRight size={18} className="flex-none text-humo" /></Link></li>)}</ul> : <p className="flex items-center gap-2 text-bien"><CircleCheck size={20} />Todo está al día.</p>}
         </Panel>
         <Panel title="Pocas unidades" action={low.length > 5 && <Link to="/admin/productos?ver=pocas" className="py-2 text-vino underline underline-offset-4">Ver {low.length}</Link>}>
-          {low.length ? <ul className="divide-y divide-linea">{low.slice(0, 5).map((p) => { const n = totalStock(p); return <li key={p.id}><Link to={`/admin/productos/${p.id}`} className="flex min-h-13 items-center justify-between gap-3 py-2"><span>{p.name}</span><span className={`flex-none ${n ? 'text-alerta' : 'text-[#a3262f]'}`}>{n ? `Quedan ${n}` : 'Agotado'}</span></Link></li> })}</ul> : <p className="text-humo">Ningún producto está por agotarse.</p>}
+          {low.length ? <ul className="divide-y divide-linea">{low.slice(0, 5).map((p) => { const n = totalStock(p); return <li key={p.id}><Link to={`/admin/productos/${p.id}`} className="flex min-h-13 items-center justify-between gap-3 py-2"><span>{p.name}</span><span className={`flex-none ${n ? 'text-alerta' : 'text-error'}`}>{n ? `Quedan ${n}` : 'Agotado'}</span></Link></li> })}</ul> : <p className="text-humo">Ningún producto está por agotarse.</p>}
         </Panel>
       </div>
       {PANEL && !installed() && <Link to="/instalar" className="btn neu w-full lg:hidden">Instalar en mi celular</Link>}

@@ -1,4 +1,4 @@
-// Ilustraciones de los productos inventados (no son fotos de nadie). Uso: node scripts/productos.mjs
+// Dibujos de la primera versión. La tienda ya usa las fotos de scripts/fotos.mjs: correr esto las reemplaza.
 import fs from 'node:fs'
 import sharp from 'sharp'
 fs.mkdirSync('public/productos', { recursive: true })

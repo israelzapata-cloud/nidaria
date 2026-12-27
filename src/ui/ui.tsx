@@ -17,7 +17,7 @@ export function useEnter<T extends HTMLElement>(key: string, first = true) {
   return ref
 }
 
-const EXIT = 190
+const EXIT = 220
 /** Ventana modal nativa (<dialog>): maneja foco, Escape y lector de pantalla. `side` = cajón lateral (derecha, o izquierda). */
 export function Modal({ open, onClose, title, children, footer, side = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; side?: boolean | 'left' }) {
   const ref = useRef<HTMLDialogElement>(null), [shown, setShown] = useState(open)
@@ -38,13 +38,13 @@ export function Modal({ open, onClose, title, children, footer, side = false }: 
     return () => clearTimeout(t)
   }, [open, shown])
   const shape = side
-    ? `h-dvh w-[min(27rem,100vw)] ${side === 'left' ? 'mr-auto panel-left' : 'ml-auto panel-in'}`
-    : 'mx-auto mt-auto w-full max-w-xl sm:my-auto max-h-[92dvh] sheet-in rounded-t-[1.75rem] sm:rounded-[1.75rem]'
+    ? `h-dvh w-[min(28rem,100vw)] ${side === 'left' ? 'mr-auto panel-left' : 'ml-auto panel-in'}`
+    : 'mx-auto mt-auto w-full max-w-xl sm:my-auto max-h-[92dvh] sheet-in rounded-t-3xl sm:rounded-3xl'
   return (
     <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose() }} onClick={(e) => { if (e.target === e.currentTarget) onClose() }} className={`fixed inset-0 h-dvh w-screen open:flex ${leaving ? 'leaving' : ''}`}>
-      {shown && <div inert={leaving} className={`flex flex-col overflow-hidden bg-nube shadow-2xl ${shape}`}>
+      {shown && <div inert={leaving} className={`flex flex-col overflow-hidden bg-capa shadow-2xl ${shape}`}>
         <header className={`flex items-center justify-between gap-3 px-5 pb-3 ${side ? 'pt-[calc(1rem+var(--arriba))]' : 'pt-4'}`}>
-          <h2 className="text-2xl">{view.title}</h2>
+          <h2 className="text-3xl">{view.title}</h2>
           <button type="button" onClick={onClose} className="icon-btn neu" aria-label="Cerrar"><X size={20} /></button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">{view.children}</div>
@@ -54,20 +54,35 @@ export function Modal({ open, onClose, title, children, footer, side = false }: 
   )
 }
 
-export function Photo({ src, alt, sizes = '(min-width: 1024px) 25vw, 50vw', eager = false, className = '', style }: { src: string | undefined; alt: string; sizes?: string; eager?: boolean; className?: string; style?: CSSProperties }) {
-  const url = useImage(src)
-  if (!url) return <div style={style} role="img" aria-label={`${alt}, foto pendiente`} className={`grid place-items-center overflow-hidden bg-linea/60 text-center leading-tight text-humo ${/^\d+px$/.test(sizes) ? 'text-[0.6rem]' : 'text-sm'} ${className}`}>Foto pendiente</div>
-  const small = url.startsWith('/productos/') ? url.replace('.webp', '-s.webp') : null
-  return <img style={style} src={url} srcSet={small ? `${small} 460w, ${url} 900w` : undefined} sizes={small ? sizes : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" className={`object-cover ${className}`} />
+/** Las fotos de la tienda vienen en tres tamaños AVIF, con WebP de respaldo. Las subidas desde el panel van tal cual. */
+const shot = /^\/productos\/([\w-]+)\.webp$/
+export function Photo({ src, alt, sizes = '(min-width: 1024px) 25vw, 50vw', eager = false, className = '', style }: { src: string | undefined; alt: string; sizes?: string | undefined; eager?: boolean | undefined; className?: string; style?: CSSProperties }) {
+  const url = useImage(src), name = url && shot.exec(url)?.[1]
+  if (!url) return <div style={style} role="img" aria-label={`${alt}, foto pendiente`} className={`grid place-items-center overflow-hidden bg-alta text-center leading-tight text-humo ${/^\d+px$/.test(sizes) ? 'text-[0.6rem]' : 'text-sm'} ${className}`}>Foto pendiente</div>
+  const img = <img style={style} src={url} srcSet={name ? `/productos/${name}-s.webp 460w, ${url} 900w` : undefined} sizes={name ? sizes : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" className={`object-cover ${className}`} />
+  return name ? <picture className="contents"><source type="image/avif" srcSet={[360, 600, 900].map((w) => `/productos/${name}-${w}.avif ${w}w`).join(', ')} sizes={sizes} />{img}</picture> : img
+}
+
+/** Foto panorámica de la portada. Con `phone`, el celular recibe su propia toma. */
+export function Scene({ name, phone = false, eager = false, className = '' }: { name: string; phone?: boolean; eager?: boolean; className?: string }) {
+  const set = (n: string, widths: number[]) => widths.map((w) => `/escenas/${n}-${w}.avif ${w}w`).join(', ')
+  return (
+    <picture className="contents">
+      {phone && <source media="(max-width: 63.99rem)" type="image/avif" srcSet={set(`${name}-cel`, [600, 900, 1200])} sizes="100vw" />}
+      {phone && <source media="(max-width: 63.99rem)" type="image/webp" srcSet={`/escenas/${name}-cel.webp`} />}
+      <source type="image/avif" srcSet={set(name, [900, 1400, 2000])} sizes="100vw" />
+      <img src={`/escenas/${name}.webp`} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} decoding="async" className={className} />
+    </picture>
+  )
 }
 
 /** Con `variant`, el precio de esa opción. Sin ella, el más bajo, con «Desde» si no todas valen lo mismo. */
-export function Price({ product, variant, big = false }: { product: Product; variant?: Variant | undefined; big?: boolean }) {
+export function Price({ product, variant, big = false, compact = false }: { product: Product; variant?: Variant | undefined; big?: boolean; compact?: boolean }) {
   const from = fromPrice(product), v = variant ?? from.variant, price = salePrice(product, v), before = listPrice(product, v)
   return (
-    <span className={`flex flex-wrap items-baseline gap-x-2 tabular-nums ${big ? 'text-2xl' : ''}`}>
-      <span className="font-medium">{!variant && from.varies ? <span className={big ? 'text-lg font-normal' : 'text-sm font-normal'}>Desde </span> : <span className="sr-only">Precio </span>}{cop(price)}</span>
-      {price < before && <><s className={`text-humo ${big ? 'text-lg' : 'text-sm'}`}><span className="sr-only">Antes </span>{cop(before)}</s></>}
+    <span className={`flex flex-wrap items-baseline gap-x-2 tabular-nums ${big ? 'font-display text-3xl font-semibold' : ''}`}>
+      <span className={big ? '' : 'font-semibold'}>{!variant && from.varies ? <span className={big ? 'text-lg font-normal' : 'text-sm font-normal'}>Desde </span> : <span className="sr-only">Precio </span>}{cop(price)}</span>
+      {price < before && !compact && <><s className={`text-humo ${big ? 'text-lg' : 'text-sm'}`}><span className="sr-only">Antes </span>{cop(before)}</s></>}
     </span>
   )
 }
@@ -75,7 +90,7 @@ export function Price({ product, variant, big = false }: { product: Product; var
 export function Qty({ value, max, onChange, label }: { value: number; max: number; onChange: (n: number) => void; label: string }) {
   const b = 'grid size-11 place-items-center text-xl disabled:opacity-35'
   return (
-    <div className="neu-in inline-flex items-center rounded-full" role="group" aria-label={label}>
+    <div className="neu-in inline-flex min-h-12 items-center rounded-[0.85rem]" role="group" aria-label={label}>
       <button type="button" className={b} disabled={value <= 1} onClick={() => onChange(value - 1)} aria-label="Quitar una unidad">−</button>
       <span className="min-w-6 text-center tabular-nums" aria-live="polite">{value}</span>
       <button type="button" className={b} disabled={value >= max} onClick={() => onChange(value + 1)} aria-label="Agregar una unidad">+</button>
@@ -87,7 +102,7 @@ export function Switch({ checked, onChange, label, hint }: { checked: boolean; o
   return (
     <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="flex min-h-12 w-full items-center justify-between gap-4 text-left">
       <span><span className="block font-medium">{label}</span>{hint && <span className="block text-sm text-humo">{hint}</span>}</span>
-      <span className={`relative h-8 w-14 flex-none rounded-full transition-colors ${checked ? 'bg-vino' : 'neu-in'}`}><span className={`absolute top-1 left-1 size-6 rounded-full bg-nube shadow transition-transform ${checked ? 'translate-x-6' : ''}`} /></span>
+      <span className={`relative h-8 w-14 flex-none rounded-full transition-colors ${checked ? 'bg-vino' : 'bg-linea'}`}><span className={`absolute top-1 left-1 size-6 rounded-full shadow transition-transform ${checked ? 'translate-x-6 bg-tinto' : 'bg-nube'}`} /></span>
     </button>
   )
 }

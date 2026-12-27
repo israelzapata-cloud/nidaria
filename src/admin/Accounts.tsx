@@ -27,7 +27,7 @@ export function Accounts() {
 
       <Panel>
         <p className="text-humo">{m.profit >= 0 ? 'Les quedó de ganancia' : 'Van perdiendo'}</p>
-        <p className={`text-5xl font-medium tracking-tight ${m.profit >= 0 ? '' : 'text-[#a3262f]'}`}>{cop(Math.abs(m.profit))}</p>
+        <p className={`text-5xl font-medium tracking-tight ${m.profit >= 0 ? '' : 'text-error'}`}>{cop(Math.abs(m.profit))}</p>
         <p className="mt-1">{m.margin === null ? 'Aún no hay ventas este mes.' : `Margen neto: ${Math.round(m.margin * 100)}% de lo vendido.`}{change !== null && m.revenue > 0 && ` Ventas ${change >= 0 ? `${change}% por encima` : `${-change}% por debajo`} del mes anterior.`}</p>
         <dl className="mt-5 divide-y divide-linea border-t border-linea">
           {line(`Ventas (${m.units} ${m.units === 1 ? 'unidad' : 'unidades'})`, m.revenue)}

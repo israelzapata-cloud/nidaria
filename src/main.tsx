@@ -7,10 +7,10 @@ import './styles.css'
 
 const root = createRoot(document.getElementById('root')!)
 const Splash = ({ failed = false }: { failed?: boolean }) => (
-  <div className="mesh-hondo sobre-hondo grid min-h-dvh place-items-center px-6 text-center text-nube">
+  <div className="mesh-hondo grid min-h-dvh place-items-center px-6 text-center text-nube">
     <div role="status">
       <img src="/marca/logo.svg" alt="Nidaria" width="874" height="200" className="mx-auto h-auto w-44" />
-      {failed && <><p className="mt-8">No pudimos cargar la tienda. Revisa tu conexión.</p><button type="button" className="btn neu mt-5" onClick={() => void start()}>Intentar de nuevo</button></>}
+      {failed && <><p className="mt-8">No pudimos cargar la tienda. Revisa tu conexión.</p><button type="button" className="btn neu-vino mt-5" onClick={() => void start()}>Intentar de nuevo</button></>}
     </div>
   </div>
 )

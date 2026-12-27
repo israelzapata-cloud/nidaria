@@ -1,105 +1,177 @@
-import { ArrowRight } from 'lucide-react'
-import { useMemo, type CSSProperties, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Banknote, MapPin, RefreshCw, Truck } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Link, useOutletContext } from 'react-router'
 import { useDB } from '../data/hooks.ts'
-import type { Product } from '../data/types.ts'
+import type { Product, Settings } from '../data/types.ts'
+import { browse, BUDGETS, NO_FILTERS } from '../lib/catalog.ts'
 import { discountPct, totalStock } from '../lib/pricing.ts'
-import { cop, waLink } from '../lib/util.ts'
-import { Photo, WhatsAppIcon } from '../ui/ui.tsx'
+import { cop } from '../lib/util.ts'
+import { Photo, Scene } from '../ui/ui.tsx'
 import { ProductGrid } from './ProductCard.tsx'
-import { useParallax } from './useParallax.ts'
+import type { PolicyKey, ShopContext } from './ShopLayout.tsx'
 
-const depth = (d: number, s: number) => ({ '--d': d, '--s': s }) as CSSProperties
+const WRAP = 'mx-auto max-w-7xl px-4 sm:px-6'
 
 function Hero() {
-  const { settings: s, products } = useDB(), ref = useParallax<HTMLElement>()
-  // Las dos primeras fotos del catálogo. Sin fotos, el recuadro dice «Foto pendiente».
-  const [first, second] = products.filter((p) => p.active && p.images[0]).map((p) => p.images[0])
-  const frame = 'layer absolute overflow-hidden rounded-2xl border border-champan/50 shadow-[0_30px_60px_-20px_rgb(0_20_20/0.8)]'
+  const { settings: s } = useDB()
   return (
-    <section ref={ref} className="sobre-hondo relative isolate flex min-h-[max(38rem,94svh)] items-end overflow-hidden rounded-b-[2.25rem] bg-tinto text-nube lg:items-center">
-      <div className="mesh-hondo layer absolute -inset-16 -z-20" style={depth(-14, 0.28)} />
-      <svg className="layer absolute -inset-x-10 top-0 -z-10 h-full w-[calc(100%+5rem)] text-champan/45" style={depth(-26, 0.16)} viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-        <path d="M-20 560C150 520 190 700 340 690S560 470 700 520s120 220 300 190 180-200 260-190" /><path d="M620-20c-30 160 60 250 200 230s210 40 230 150 110 120 200 90" /><path d="M-20 140C90 110 150 190 120 280S-10 380-30 360" />
-      </svg>
-      <Photo src={first} alt="" eager sizes="(min-width:1024px) 20vw, 36vw" className={`${frame} top-[calc(17%+var(--arriba))] left-[7%] aspect-3/4 w-[37vw] max-w-56 lg:top-[44%] lg:left-[47%] lg:w-[17vw] lg:max-w-72`} style={depth(18, -0.1)} />
-      <Photo src={second} alt="" eager sizes="(min-width:1024px) 26vw, 46vw" className={`${frame} top-[calc(11%+var(--arriba))] right-[6%] aspect-3/4 w-[46vw] max-w-72 lg:top-[15%] lg:right-[7%] lg:w-[25vw] lg:max-w-sm`} style={depth(34, -0.24)} />
-      <div className="relative mx-auto w-full max-w-7xl px-5 pb-10 lg:pb-0">
-        <div className="glass-hondo max-w-xl rounded-[1.75rem] p-6 sm:p-9 lg:max-w-[34rem]">
-          <h1><img src="/marca/logo.svg" alt="Nidaria" width="874" height="200" className="h-auto w-52 sm:w-72" /></h1>
-          <p className="mt-4 font-display text-2xl sm:text-3xl">{s.tagline}</p>
-          <p className="mt-2 text-nube/85">{s.announcement}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/tienda" className="btn neu-vino flex-1 px-4 whitespace-nowrap">Ver la colección</Link>
-            <Link to="/tienda?promo=1" className="btn neu flex-1 px-4">Promociones</Link>
-          </div>
+    <section className="relative isolate flex flex-col overflow-hidden lg:min-h-[min(56rem,100svh)] lg:justify-center">
+      <div className="relative aspect-[1/1.02] w-full lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto">
+        <Scene name="portada" phone eager className="foto-portada absolute inset-0 size-full object-cover object-[50%_100%] lg:object-[72%_70%]" />
+        <div className="llama absolute top-[42%] left-[4%] size-[52vw] lg:top-[34%] lg:left-[30%] lg:size-[38vw]" aria-hidden="true" />
+        <div className="velo-portada absolute inset-0" />
+      </div>
+      <div className={`${WRAP} relative -mt-14 w-full pb-12 lg:mt-0 lg:pt-20 lg:pb-24`}>
+        <h1 className="max-w-[11ch] text-[clamp(2.9rem,12.6vw,4.4rem)] text-nube lg:text-[clamp(4rem,6.1vw,6.4rem)]">{s.tagline}</h1>
+        <p className="mt-4 max-w-md text-lg text-nube/85 lg:max-w-xs lg:text-xl">{s.announcement}</p>
+        <div className="mt-7 flex gap-3 lg:max-w-xs lg:flex-col">
+          <Link to="/tienda" className="btn neu-vino min-h-13 flex-1 px-4 text-lg whitespace-nowrap lg:min-h-14">Ver la tienda</Link>
+          <a href="#presupuesto" className="btn neu min-h-13 flex-1 px-4 text-lg whitespace-nowrap lg:min-h-14">Elegir un regalo</a>
         </div>
       </div>
     </section>
   )
 }
 
-function Bento({ products }: { products: Product[] }) {
-  const { settings: s, categories } = useDB()
-  const by = (f: (p: Product) => boolean) => products.filter((p) => p.active && f(p))
-  const fresh = by((p) => p.isNew), promo = by((p) => discountPct(p) > 0)
-  const top = Math.max(0, ...promo.map((p) => discountPct(p)))
-  const cat = (id: string) => ({ name: categories.find((c) => c.id === id)?.name ?? id, items: by((p) => p.category === id) })
-  const mugs = cat('tazas'), candles = cat('velas'), gifts = cat('regalos')
-  const n = (k: number) => `${k} ${k === 1 ? 'producto' : 'productos'}`
+/** Lo que la gente pregunta antes de comprar. Sale de Ajustes: si allí cambia, aquí también. */
+function Facts({ openPolicy }: { openPolicy: (k: PolicyKey) => void }) {
+  const { settings: s } = useDB(), on = s.zones.filter((z) => z.active)
+  const local = on.find((z) => z.kind === 'local'), away = on.find((z) => z.kind === 'envio'), pickup = on.find((z) => z.kind === 'recoger')
+  const facts = ([
+    local && [<Truck />, `Domicilio ${cop(local.price)}`, local.detail, 'shipping'],
+    s.payment.cash && [<Banknote />, 'Pagas al recibir', 'En efectivo, Nequi o Bancolombia', 'shipping'],
+    away && [<MapPin />, 'Enviamos a otros municipios', away.detail, 'shipping'],
+    !away && pickup && [<MapPin />, pickup.name, pickup.detail, 'shipping'],
+    s.policies.exchanges.trim() && [<RefreshCw />, 'Cambios sin enredos', 'Mira cómo funcionan', 'exchanges'],
+  ] as (false | '' | undefined | [ReactNode, string, string, PolicyKey])[]).filter((x) => !!x)
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-5" aria-labelledby="bento">
-      <h2 id="bento" className="px-1 text-4xl sm:text-5xl">Encuentra lo tuyo</h2>
-      {/* Seis tarjetas y seis tamaños distintos, tanto en celular como en computador. */}
-      <div className="mt-8 grid auto-rows-[4.8rem] grid-cols-6 gap-3 sm:gap-4 lg:auto-rows-[5.5rem] lg:grid-cols-12">
-        <Tile to="/tienda?nuevo=1" className="col-span-6 row-span-4 lg:row-span-5" photo={fresh.at(-1)} title="Lo más nuevo" text={n(fresh.length)} big />
-        <Tile to="/tienda?promo=1" className="col-span-3 row-span-5" photo={promo[0]} title="Promociones" text={promo.length ? `Hasta ${top}% menos` : 'Pronto habrá más'} accent />
-        <Tile to="/tienda?cat=tazas" className="col-span-3 row-span-3" photo={mugs.items[1] ?? mugs.items[0]} title={mugs.name} text={n(mugs.items.length)} />
-        <Tile to="/tienda?cat=velas" className="col-span-3 row-span-2" photo={candles.items[0]} title={candles.name} text={n(candles.items.length)} />
-        <Tile to="/tienda?cat=regalos" className="col-span-6 row-span-3 lg:col-span-7 lg:row-span-2" photo={gifts.items[0]} title={gifts.name} text={n(gifts.items.length)} wide />
-        <a href={waLink(s.whatsapp, 'Hola, necesito ayuda para elegir un producto.')} target="_blank" rel="noopener noreferrer" className="glass group col-span-6 row-span-2 flex lg:col-span-5 flex-col justify-between rounded-card p-5 sm:p-6">
-          <span className="flex items-start justify-between gap-3"><span className="font-display text-2xl sm:text-3xl">¿Dudas para elegir?</span><span className="icon-btn neu"><WhatsAppIcon /></span></span>
-          <span className="text-humo">Escríbenos por WhatsApp. {s.freeShippingFrom > 0 && <>Envío gratis desde <b className="font-medium text-tinta tabular-nums">{cop(s.freeShippingFrom)}</b>.</>}</span>
-        </a>
+    <section aria-label="Entregas, pagos y cambios" className="border-y border-white/8 bg-tinto">
+      <ul className="mx-auto grid max-w-7xl grid-cols-2 lg:grid-cols-4">
+        {facts.map(([icon, title, text, policy]) => (
+          <li key={title} className="border-white/8 not-first:border-l max-lg:odd:border-l-0 max-lg:nth-[n+3]:border-t">
+            <button type="button" onClick={() => openPolicy(policy)} className="flex h-full w-full flex-col items-start gap-2.5 px-4 py-5 text-left transition-colors hover:bg-white/4 sm:px-6 lg:flex-row lg:items-center lg:gap-4 lg:py-7 [&>svg]:flex-none [&>svg]:text-vino">
+              {icon}<span><span className="block leading-snug font-semibold">{title}</span><span className="block text-sm leading-snug text-humo">{text}</span></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** Foto de cada categoría: la que mejor la cuenta de un vistazo, si sigue en la tienda. */
+const COVER: Record<string, string> = { regalos: '058', tazas: '100', velas: '055', materas: '053', hogar: '057' }
+const SPAN = ['col-span-2 aspect-[5/4] lg:col-span-5 lg:aspect-auto', 'lg:col-span-4', 'lg:col-span-3', 'lg:col-span-3', 'lg:col-span-4', 'col-span-2 aspect-[5/4] lg:col-span-5 lg:aspect-auto']
+
+function Aisles({ open }: { open: Product[] }) {
+  const { categories } = useDB(), promo = open.filter((p) => discountPct(p) > 0), top = Math.max(0, ...promo.map((p) => discountPct(p)))
+  const tiles = categories.filter((c) => !c.adult).map((c) => {
+    const items = open.filter((p) => p.category === c.id)
+    return { to: `/tienda?cat=${c.id}`, title: c.name, text: `${items.length} ${items.length === 1 ? 'producto' : 'productos'}`, photo: items.find((p) => p.id === COVER[c.id]) ?? items[0] }
+  }).filter((t) => t.photo)
+  if (promo.length) tiles.splice(5, 0, { to: '/tienda?promo=1', title: 'Promociones', text: `Hasta ${top}% menos`, photo: promo.find((p) => p.id === '059') ?? promo[0] })
+  return (
+    <section className={`${WRAP} pt-20 lg:pt-28`} aria-labelledby="pasillos">
+      <h2 id="pasillos" className="text-4xl sm:text-5xl lg:text-6xl">¿Qué buscas hoy?</h2>
+      <div className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-4 lg:mt-10 lg:auto-rows-[25rem] lg:grid-cols-12">
+        {tiles.map((t, i) => (
+          <Link key={t.to} to={t.to} className={`asoma velo-abajo group relative isolate aspect-[4/5] overflow-hidden rounded-card bg-capa ${SPAN[i] ?? 'lg:col-span-4 lg:aspect-auto'} ${SPAN[i]?.includes('col-span-2') ? '' : 'lg:aspect-auto'}`}>
+            <span className="absolute inset-0 -z-10 transition-transform duration-900 ease-suave group-hover:scale-[1.045]"><Photo src={t.photo!.images[0]} alt="" sizes={i === 0 || i === 5 ? '(min-width:1024px) 42vw, 100vw' : '(min-width:1024px) 33vw, 50vw'} className="asoma-foto size-full object-[50%_62%]" /></span>
+            <span className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5"><span className="block font-display text-2xl leading-tight font-semibold text-nube sm:text-3xl">{t.title}</span><span className="block text-nube/80">{t.text}</span></span>
+          </Link>
+        ))}
       </div>
     </section>
   )
 }
 
-function Tile({ to, title, text, photo, className = '', big, wide, accent }: { to: string; title: string; text: ReactNode; photo: Product | undefined; className?: string; big?: boolean; wide?: boolean; accent?: boolean }) {
+function Budget() {
+  const { products, categories } = useDB(), [max, setMax] = useState(BUDGETS[1]!)
+  const all = browse({ products, categories, hideSoldOut: true, wish: [] }, { ...NO_FILTERS, max, sort: 'caro' }).list
+  // Primero lo que ya viene listo para regalar; luego lo más cercano al presupuesto.
+  const list = [...all].sort((a, b) => Number(b.category === 'regalos') - Number(a.category === 'regalos')).slice(0, 4)
   return (
-    <Link to={to} className={`glass group relative flex overflow-hidden rounded-card p-2.5 ${wide ? 'flex-row-reverse' : 'flex-col'} ${className}`}>
-      <span className={`relative min-h-0 overflow-hidden rounded-2xl ${wide ? 'w-1/2' : 'flex-1'}`}>
-        <Photo src={photo?.images[0]} alt="" sizes={big ? '(min-width:1024px) 50vw, 100vw' : '(min-width:1024px) 25vw, 50vw'} className="absolute inset-0 size-full object-[50%_76%] transition-transform duration-700 ease-suave group-hover:scale-105" />
-      </span>
-      <span className={`flex gap-2 ${wide ? 'w-1/2 flex-col justify-between p-3' : 'items-end justify-between px-2 pt-2.5 pb-1'}`}>
-        <span className="min-w-0">
-          <span className={`block font-display leading-tight ${big || wide ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}>{title}</span>
-          <span className={`block text-sm ${accent ? 'font-medium text-vino' : 'text-humo'}`}>{text}</span>
-        </span>
-        {(big || wide) && <span className="icon-btn neu"><ArrowRight size={19} /></span>}
-      </span>
-    </Link>
+    <section id="presupuesto" className="mt-20 scroll-mt-20 lg:mt-32" aria-labelledby="presupuesto-t">
+      <div className="relative isolate overflow-hidden">
+        <div className="relative aspect-[5/4] lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto">
+          <Scene name="regalo" className="absolute inset-0 size-full object-cover object-[12%_70%] lg:object-[50%_72%]" />
+          <div className="absolute inset-0 bg-linear-to-t from-perla via-perla/10 via-35% to-transparent lg:from-perla/90" />
+          <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-perla to-transparent" />
+          <div className="absolute inset-0 hidden bg-linear-to-l from-tinto/80 via-tinto/35 via-45% to-transparent lg:block" />
+        </div>
+        <div className={`${WRAP} relative -mt-12 lg:mt-0 lg:flex lg:min-h-[44rem] lg:items-center lg:justify-end`}>
+          <div className="lg:w-[46%]">
+            <h2 id="presupuesto-t" className="text-4xl text-nube sm:text-5xl lg:text-7xl">Un regalo para cada presupuesto</h2>
+            <p className="mt-4 max-w-md text-lg text-nube/85">Dinos cuánto quieres gastar y te mostramos lo que alcanza.</p>
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Presupuesto">
+              {BUDGETS.map((b) => <button key={b} type="button" aria-pressed={max === b} onClick={() => setMax(b)} className="btn neu frost min-h-16 flex-col gap-0 px-1"><span className="text-sm font-normal opacity-85">Hasta</span><span className="text-lg tabular-nums sm:text-xl">{cop(b)}</span></button>)}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className={`${WRAP} mt-8 lg:-mt-6`}>
+        <ProductGrid items={list} rail />
+        <p className="mt-7"><Link to={`/tienda?hasta=${max}`} className="enlace inline-block py-2">{all.length === 1 ? 'Ver el producto' : `Ver los ${all.length} productos`} de hasta {cop(max)}</Link></p>
+      </div>
+    </section>
   )
 }
 
+function Delivery({ s, openPolicy }: { s: Settings; openPolicy: (k: PolicyKey) => void }) {
+  const zones = s.zones.filter((z) => z.active)
+  if (!zones.length) return null
+  return (
+    <section className={`${WRAP} grid gap-8 pt-24 lg:grid-cols-[1fr_1.35fr] lg:gap-16 lg:pt-36`} aria-labelledby="entrega">
+      <div>
+        <h2 id="entrega" className="text-4xl sm:text-5xl lg:text-6xl">Así te llega</h2>
+        <p className="mt-4 max-w-sm text-humo">Haces el pedido aquí y lo confirmamos contigo por WhatsApp.{s.freeShippingFrom > 0 && <> Si tu compra pasa de <b className="font-semibold text-tinta tabular-nums">{cop(s.freeShippingFrom)}</b>, el envío va por nuestra cuenta.</>}</p>
+        {s.policies.shipping.trim() && <button type="button" onClick={() => openPolicy('shipping')} className="enlace mt-4 py-2">Leer sobre los envíos</button>}
+      </div>
+      <ul className="divide-y divide-linea border-y border-linea">
+        {zones.map((z) => (
+          <li key={z.id} className="asoma flex items-baseline justify-between gap-5 py-5 lg:py-7">
+            <span><span className="block font-display text-xl leading-tight font-semibold sm:text-2xl">{z.name}</span><span className="text-humo">{z.kind === 'recoger' && s.address ? [s.address, s.hours].filter(Boolean).join('. ') : z.detail}</span></span>
+            <span className="flex-none font-display text-2xl font-semibold tabular-nums sm:text-3xl">{z.price ? cop(z.price) : 'Gratis'}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+const IDEAS = ['Un regalo de menos de $50.000', '¿Qué hay en promoción?', '¿Cuánto cuesta el envío?']
+const Ask = ({ openChat }: { openChat: (q?: string) => void }) => (
+  <section className={`${WRAP} pt-24 lg:pt-36`} aria-labelledby="asistente">
+    <div className="rounded-card bg-alta px-5 py-9 sm:p-12 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14 lg:p-16">
+      <div><h2 id="asistente" className="text-4xl sm:text-5xl">¿No sabes qué regalar?</h2><p className="mt-4 max-w-md text-lg text-humo">Pregúntale al asistente de la tienda. Conoce los productos, los precios y los envíos.</p></div>
+      <div className="mt-7 flex flex-col gap-2.5 lg:mt-0">
+        {IDEAS.map((q) => <button key={q} type="button" onClick={() => openChat(q)} className="btn neu min-h-14 justify-start text-left text-[1.05rem]">{q}</button>)}
+        <button type="button" onClick={() => openChat()} className="btn neu-vino min-h-14">Escribir otra pregunta</button>
+      </div>
+    </div>
+  </section>
+)
+
 export function Home() {
-  const { products, categories } = useDB()
-  const adult = useMemo(() => new Set(categories.filter((c) => c.adult).map((c) => c.id)), [categories])
-  const open = products.filter((p) => p.active && !adult.has(p.category) && totalStock(p) > 0)
-  const promo = open.filter((p) => discountPct(p) > 0).slice(0, 8), fresh = open.filter((p) => p.isNew).slice(0, 8)
+  const { products, categories, settings } = useDB(), { openPolicy, openChat } = useOutletContext<ShopContext>()
+  const open = products.filter((p) => p.active && totalStock(p) > 0 && !categories.some((c) => c.adult && c.id === p.category))
+  const promo = open.filter((p) => discountPct(p) > 0).slice(0, 4), fresh = open.filter((p) => p.isNew).slice(0, 4)
   return (
     <>
       <Hero />
-      <Bento products={products.filter((p) => !adult.has(p.category))} />
-      {promo.length > 0 && <Row title="En promoción" to="/tienda?promo=1" items={promo} />}
+      <Facts openPolicy={openPolicy} />
+      <Aisles open={open} />
       {fresh.length > 0 && <Row title="Recién llegados" to="/tienda?nuevo=1" items={fresh} />}
+      <Budget />
+      {promo.length > 0 && <Row title="En promoción" to="/tienda?promo=1" items={promo} />}
+      <Delivery s={settings} openPolicy={openPolicy} />
+      <Ask openChat={openChat} />
     </>
   )
 }
 const Row = ({ title, to, items }: { title: string; to: string; items: Product[] }) => (
-  <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-5">
-    <div className="mb-7 flex items-end justify-between gap-4 px-1"><h2 className="text-4xl">{title}</h2><Link to={to} className="btn neu flex-none">Ver todo</Link></div>
-    <ProductGrid items={items} />
+  <section className={`${WRAP} pt-20 lg:pt-32`}>
+    <div className="mb-6 flex items-end justify-between gap-4 lg:mb-9"><h2 className="text-4xl sm:text-5xl lg:text-6xl">{title}</h2><Link to={to} className="enlace flex-none py-2">Ver todo</Link></div>
+    <ProductGrid items={items} rail />
   </section>
 )

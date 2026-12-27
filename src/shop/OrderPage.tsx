@@ -51,7 +51,7 @@ export function OrderPage() {
   const copy = () => navigator.clipboard?.writeText(account).then(() => toast('Número copiado'), () => toast('No se pudo copiar', true)) ?? toast('Mantén presionado el número para copiarlo')
   return (
     <div className="mx-auto max-w-2xl px-4 pt-12 sm:px-5">
-      <h1 className="text-5xl">{waiting ? `Gracias, ${o.customer.name.split(' ')[0]}` : STATUS[o.status]}</h1>
+      <h1 className="text-[2.75rem] sm:text-6xl">{waiting ? `Gracias, ${o.customer.name.split(' ')[0]}` : STATUS[o.status]}</h1>
       <p className="mt-3 text-lg">Pedido <b className="font-semibold">{o.code}</b>. {waiting ? (cash ? 'Ya apartamos tus productos.' : o.receipt || !store.remote ? 'Apartamos tus productos mientras confirmamos el pago.' : 'Apartamos tus productos por 48 horas.') : off ? 'No tienes que pagar nada. Si ya habías pagado, escríbenos por WhatsApp.' : 'Te avisaremos por WhatsApp cualquier novedad.'}</p>
 
       {waiting && (

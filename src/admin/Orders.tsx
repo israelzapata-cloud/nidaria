@@ -14,7 +14,7 @@ const TABS: Record<string, { label: string; test: (o: Order) => boolean }> = {
   '': { label: 'Por atender', test: isOpen }, entregados: { label: 'Entregados', test: (o) => o.status === 'entregado' },
   cancelados: { label: 'Cancelados', test: (o) => o.status === 'cancelado' }, todos: { label: 'Todos', test: () => true },
 }
-const TONE: Record<OrderStatus, string> = { pendiente: 'bg-[#f6e3b8] text-[#5f3a00]', pagado: 'bg-[#d3e8da] text-[#1d4d34]', enviado: 'bg-[#dfe3f1] text-[#2c3866]', entregado: 'bg-linea text-tinta', cancelado: 'bg-[#f0d3d3] text-[#126059]' }
+const TONE: Record<OrderStatus, string> = { pendiente: 'bg-[#443410] text-[#ffd98f]', pagado: 'bg-[#163c2a] text-[#a3e6c0]', enviado: 'bg-[#23315a] text-[#c3d0ff]', entregado: 'bg-linea text-tinta', cancelado: 'bg-[#4a211c] text-[#ffbdb0]' }
 const move = (o: Order, to: OrderStatus, done: string) => attempt(() => store.setOrderStatus(o.id, to), done)
 
 export function Orders() {

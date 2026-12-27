@@ -40,8 +40,8 @@ export function Products() {
     <>
       <PageTitle action={!bulk && <Link to="/admin/productos/nuevo" className="btn neu-vino"><Plus size={19} />Agregar</Link>}>Productos</PageTitle>
       <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-        <input type="search" className="field rounded-full" aria-label="Buscar producto" placeholder="Nombre o referencia" value={q} onChange={(e) => set('q', e.target.value)} />
-        <select className="field rounded-full" aria-label="Categoría" value={cat} onChange={(e) => set('cat', e.target.value)}><option value="">Todas las categorías</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <input type="search" className="field" aria-label="Buscar producto" placeholder="Nombre o referencia" value={q} onChange={(e) => set('q', e.target.value)} />
+        <select className="field" aria-label="Categoría" value={cat} onChange={(e) => set('cat', e.target.value)}><option value="">Todas las categorías</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
       </div>
       <div className="no-bar -mx-4 flex gap-3 overflow-x-auto px-5 py-5">{Object.entries(VIEWS).map(([k, v]) => <Chip key={k} on={view === k} onClick={() => set('ver', k)}>{v.label}</Chip>)}</div>
       {bulk ? <BulkEdit list={list} onDone={() => setBulk(false)} /> : (
@@ -67,15 +67,15 @@ function Row({ p }: { p: Product }) {
         <Photo src={p.images[0]} alt="" sizes="64px" className="h-20 w-15 flex-none rounded-xl" />
         <span className="min-w-0 flex-1"><span className="block leading-snug font-medium">{p.name}</span><span className="text-sm text-humo">Ref. {p.ref}{!p.active && ', oculto en la web'}</span>
           <span className="flex flex-wrap items-baseline gap-x-2"><Price product={p} />{pct > 0 && <span className="text-sm font-medium text-vino">−{pct}%</span>}</span></span>
-        <span className={`flex-none text-sm ${n ? 'text-humo' : 'font-medium text-[#a3262f]'}`}>{n ? `${n} en total` : 'Agotado'}</span>
+        <span className={`flex-none text-sm ${n ? 'text-humo' : 'font-medium text-error'}`}>{n ? `${n} en total` : 'Agotado'}</span>
       </Link>
       <div className="mt-3 flex flex-wrap gap-x-5 gap-y-3 border-t border-linea pt-3">
         {p.variants.map((v) => (
           <div key={v.id} className="flex flex-none items-center gap-1" role="group" aria-label={`Unidades de ${p.name}, ${v.name}`}>
             <span className="mr-1 text-sm">{p.variantKind ? v.name : 'Unidades'}</span>
-            {!p.trackLots && <button type="button" className="neu grid size-11 place-items-center rounded-full text-xl disabled:opacity-40" disabled={!v.stock} aria-label="Restar una" onClick={() => void attempt(() => adjustStock(p.id, v.id, -1))}>−</button>}
-            <b className={`min-w-7 text-center font-medium tabular-nums ${v.stock ? '' : 'text-[#a3262f]'}`}>{v.stock}</b>
-            {!p.trackLots && <button type="button" className="neu grid size-11 place-items-center rounded-full text-xl" aria-label="Sumar una" onClick={() => void attempt(() => adjustStock(p.id, v.id, 1))}>+</button>}
+            {!p.trackLots && <button type="button" className="neu grid size-11 place-items-center rounded-[0.85rem] text-xl disabled:opacity-40" disabled={!v.stock} aria-label="Restar una" onClick={() => void attempt(() => adjustStock(p.id, v.id, -1))}>−</button>}
+            <b className={`min-w-7 text-center font-medium tabular-nums ${v.stock ? '' : 'text-error'}`}>{v.stock}</b>
+            {!p.trackLots && <button type="button" className="neu grid size-11 place-items-center rounded-[0.85rem] text-xl" aria-label="Sumar una" onClick={() => void attempt(() => adjustStock(p.id, v.id, 1))}>+</button>}
           </div>
         ))}
       </div>
@@ -118,7 +118,7 @@ function BulkEdit({ list, onDone }: { list: Product[]; onDone: () => void }) {
         {!list.length && <li className="py-14 text-center text-humo">No hay productos en esta lista.</li>}
         {list.length > limit && <li><button type="button" className="btn neu w-full" onClick={() => setLimit(limit + 30)}>Ver más</button></li>}
       </ul>
-      <div className="glass frost sticky bottom-[calc(6rem+var(--abajo))] z-20 flex items-center gap-3 rounded-full p-2 lg:bottom-4"><button type="button" className="btn neu" onClick={onDone}>Cancelar</button><button type="button" className="btn neu-vino flex-1" disabled={!count || busy} onClick={() => void save()}>{count ? `Guardar ${count} ${count === 1 ? 'producto' : 'productos'}` : 'Sin cambios'}</button></div>
+      <div className="glass frost sticky bottom-[calc(6rem+var(--abajo))] z-20 flex items-center gap-3 rounded-2xl p-2 lg:bottom-4"><button type="button" className="btn neu" onClick={onDone}>Cancelar</button><button type="button" className="btn neu-vino flex-1" disabled={!count || busy} onClick={() => void save()}>{count ? `Guardar ${count} ${count === 1 ? 'producto' : 'productos'}` : 'Sin cambios'}</button></div>
     </div>
   )
 }

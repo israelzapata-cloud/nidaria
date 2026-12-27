@@ -39,7 +39,7 @@ function Lots({ name, lots, spent, onChange }: { name: string; lots: Lot[]; spen
             <Field label="Unidades"><input className="field px-2 text-center tabular-nums" inputMode="numeric" value={l.qty} onChange={(e) => set(l.id, { qty: Math.min(digits(e.target.value), 9999) })} /></Field>
             <button type="button" className="grid size-11 place-items-center text-humo hover:text-vino" aria-label={`Quitar el lote ${l.code || 'sin código'}`} onClick={() => onChange(lots.filter((x) => x.id !== l.id))}><X size={19} /></button>
           </div>
-          {isExpired(l, day) && <p className="mt-2 text-sm text-[#a3262f]">Vencido: estas unidades no se venden. Sepáralas y quita el lote.</p>}
+          {isExpired(l, day) && <p className="mt-2 text-sm text-error">Vencido: estas unidades no se venden. Sepáralas y quita el lote.</p>}
         </div>
       ))}
       <button type="button" className="btn neu" onClick={() => onChange([...lots, newLot()])}><Plus size={18} />Agregar lote</button>
@@ -110,10 +110,10 @@ function Form({ saved, category }: { saved: Product | undefined; category: strin
     }), saved ? 'Cambios guardados. Ya se ven en la tienda' : 'Producto publicado en la tienda')
     if (ok) back(); else setBusy(false)
   }
-  const err = (t: string) => tried && t ? <p role="alert" className="mt-1 text-sm text-[#a3262f]">{t}</p> : null
+  const err = (t: string) => tried && t ? <p role="alert" className="mt-1 text-sm text-error">{t}</p> : null
   const gain = (v?: Variant) => {
     const price = salePrice(p, v), cost = unitCost(p, v), n = price - cost
-    return price > 0 && cost > 0 ? <span className={n > 0 ? 'text-bien' : 'text-[#a3262f]'}>{n > 0 ? `Ganas ${cop(n)} por unidad (${Math.round((n / price) * 100)}%)` : `Pierdes ${cop(-n)} por unidad con este precio`}</span> : null
+    return price > 0 && cost > 0 ? <span className={n > 0 ? 'text-bien' : 'text-error'}>{n > 0 ? `Ganas ${cop(n)} por unidad (${Math.round((n / price) * 100)}%)` : `Pierdes ${cop(-n)} por unidad con este precio`}</span> : null
   }
 
   return (
@@ -125,13 +125,13 @@ function Form({ saved, category }: { saved: Product | undefined; category: strin
         <div className="grid grid-cols-3 gap-3 sm:max-w-md">
           {p.images.map((src, i) => (
             <figure key={src} className="relative"><Photo src={src} alt={`Foto ${i + 1}`} sizes="140px" className="aspect-3/4 w-full rounded-2xl" />
-              <button type="button" className="absolute top-1 right-1 grid size-10 place-items-center rounded-full bg-nube text-vino shadow" aria-label={`Quitar foto ${i + 1}`} onClick={() => set({ images: p.images.filter((x) => x !== src) })}><X size={18} /></button>
+              <button type="button" className="absolute top-1 right-1 grid size-10 place-items-center rounded-xl bg-tinto/80 text-nube" aria-label={`Quitar foto ${i + 1}`} onClick={() => set({ images: p.images.filter((x) => x !== src) })}><X size={18} /></button>
               {i === 0 ? <figcaption className="mt-1 text-center text-sm text-humo">Principal</figcaption> : <button type="button" className="mt-1 flex min-h-10 w-full items-center justify-center gap-1 text-sm text-vino" onClick={() => set({ images: [src, ...p.images.filter((x) => x !== src)] })}><Star size={15} />Principal</button>}
             </figure>
           ))}
           {p.images.length < MAX_PHOTOS && <label className="neu flex aspect-3/4 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl text-center has-focus-visible:outline-2 has-focus-visible:outline-vino"><ImagePlus size={26} />{busy ? 'Subiendo…' : 'Agregar foto'}<input type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files; void addPhotos(f).finally(() => { e.target.value = '' }) }} /></label>}
         </div>
-        <p className="mt-3 text-sm text-humo">Ideal: frente, espalda y detalle, en vertical y con buena luz.</p>
+        <p className="mt-3 text-sm text-humo">Ideal: frente, costado y detalle, en vertical y con buena luz.</p>
       </Panel>
 
       <Panel title="Datos">
@@ -156,7 +156,7 @@ function Form({ saved, category }: { saved: Product | undefined; category: strin
             <div className="mt-2 space-y-4">
               <div className="flex gap-3"><Chip on={p.promo.type === 'percent'} onClick={() => { if (p.promo.type !== 'percent') set({ promo: { active: true, type: 'percent', value: 10 } }) }}>Porcentaje</Chip><Chip on={p.promo.type === 'price'} onClick={() => { if (p.promo.type !== 'price') set({ promo: { active: true, type: 'price', value: Math.round((p.price * 0.9) / 1000) * 1000 } }) }}>Precio fijo</Chip></div>
               {p.promo.type === 'percent' ? <Field label="Descuento (%)"><input className="field max-w-40 tabular-nums" inputMode="numeric" value={p.promo.value || ''} onChange={(e) => set({ promo: { ...p.promo, value: Math.min(digits(e.target.value), 99) } })} /></Field> : <div className="max-w-56"><Field label="Precio en promoción"><Money value={p.promo.value} onChange={(value) => set({ promo: { ...p.promo, value } })} /></Field></div>}
-              {errors.promo ? <p className="text-[#a3262f]">{errors.promo}</p> : <p>En la tienda: <s className="text-humo tabular-nums">{cop(p.price)}</s> <b className="font-semibold tabular-nums">{cop(salePrice(p))}</b> <span className="text-vino">−{pct}%</span></p>}
+              {errors.promo ? <p className="text-error">{errors.promo}</p> : <p>En la tienda: <s className="text-humo tabular-nums">{cop(p.price)}</s> <b className="font-semibold tabular-nums">{cop(salePrice(p))}</b> <span className="text-vino">−{pct}%</span></p>}
               {p.promo.type === 'price' && p.variants.some((v) => v.price !== null) && <p className="text-humo">El precio fijo no cambia las opciones con precio propio. Para rebajarlas todas usa Porcentaje.</p>}
             </div>
           )}
@@ -201,8 +201,8 @@ function Form({ saved, category }: { saved: Product | undefined; category: strin
         <Switch checked={p.isNew} onChange={(isNew) => set({ isNew })} label="Mostrar en Nuevas referencias" />
       </Panel>
 
-      <div className="glass frost sticky bottom-[calc(6rem+var(--abajo))] z-20 flex gap-3 rounded-full p-2 lg:bottom-4"><button type="button" className="btn neu-vino flex-1" disabled={busy} onClick={() => void save()}>{saved ? 'Guardar cambios' : 'Publicar producto'}</button></div>
-      {saved && <ConfirmButton className="btn w-full text-[#a3262f]" confirm="Tocar de nuevo para eliminar" onConfirm={() => void attempt(() => removeProduct(p.id), 'Producto eliminado').then((ok) => { if (ok) navigate('/admin/productos') })}>Eliminar producto</ConfirmButton>}
+      <div className="glass frost sticky bottom-[calc(6rem+var(--abajo))] z-20 flex gap-3 rounded-2xl p-2 lg:bottom-4"><button type="button" className="btn neu-vino flex-1" disabled={busy} onClick={() => void save()}>{saved ? 'Guardar cambios' : 'Publicar producto'}</button></div>
+      {saved && <ConfirmButton className="btn w-full text-error" confirm="Tocar de nuevo para eliminar" onConfirm={() => void attempt(() => removeProduct(p.id), 'Producto eliminado').then((ok) => { if (ok) navigate('/admin/productos') })}>Eliminar producto</ConfirmButton>}
     </div>
   )
 }
