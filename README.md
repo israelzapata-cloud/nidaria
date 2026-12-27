@@ -11,7 +11,7 @@
 - No database: each visitor's data stays in their own browser. Nothing is charged or delivered.
 - Product photos: 3D scenes rendered in the browser with three.js, saved as AVIF and WebP in several sizes.
 
-React, TypeScript, Vite and Tailwind CSS. Built with my own knowledge and AI tools.
+React, TypeScript, Vite and Tailwind CSS. Built with my own knowledge and AI tools like Claude Code.
 
 ```
 npm install
