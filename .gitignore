@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-panel/
+.env
+.env.*
+!.env.example
+!.env.tienda
+!.env.panel
+*.log
+.wrangler/
+.vercel/
+# Lleva la clave de la copia de revisión.
+docs/GUIA-REVISION.txt

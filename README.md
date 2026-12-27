@@ -1,0 +1,21 @@
+# Nidaria
+
+**EN.** Demo online shop with a management dashboard. The brand, products and sales are made up. The interface is in Spanish.
+**ES.** Tienda en línea de demostración con panel de gestión. La marca, los productos y las ventas son inventados.
+
+- Shop: catalog, search, cart, checkout and a WhatsApp order message.
+- Dashboard (`/admin`, PIN `1234`): orders, stock by variant, expenses and monthly profit.
+- Assistant: rule-based answers. It can also use Claude when a server with an API key is available.
+- No database: each visitor's data stays in their own browser. Nothing is charged or delivered.
+
+React, TypeScript, Vite and Tailwind CSS. Built with Claude Code.
+
+```
+npm install
+npm run dev     # http://localhost:5175
+npm test
+```
+
+## Publicar en Vercel
+
+Importa el repositorio en vercel.com/new y pulsa **Deploy**. `vercel.json` ya trae la configuración. No agregues ninguna clave: publicada, la demo usa las respuestas automáticas.
