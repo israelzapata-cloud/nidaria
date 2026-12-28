@@ -31,8 +31,7 @@ const early = (): Plugin => ({
   name: 'early',
   transformIndexHtml: { order: 'post', handler: (html, { bundle }) => {
     const fonts = Object.keys(bundle ?? {}).filter((f) => /(figtree|bricolage-grotesque)-latin-wght-normal.*\.woff2$/.test(f))
-    const set = (name: string, widths: number[]) => widths.map((w) => `/escenas/${name}-${w}.avif ${w}w`).join(', ')
-    const photo = `if(location.pathname==='/')for(const[m,s]of[['(max-width: 63.99rem)','${set('portada-cel', [600, 900, 1200])}'],['(min-width: 64rem)','${set('portada', [900, 1400, 2000])}']]){const l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.media=m;l.imageSrcset=s;l.imageSizes='100vw';l.fetchPriority='high';document.head.append(l)}`
+    const photo = `if(location.pathname==='/')for(const[m,f]of[['(max-width: 63.99rem)','regalos-m'],['(min-width: 64rem)','regalos']]){const l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.media=m;l.href='/recortes/'+f+'.avif';l.fetchPriority='high';document.head.append(l)}`
     // Las redes sociales solo muestran la imagen si la dirección va completa. Vercel dice cuál es la del sitio.
     const host = process.env['VERCEL_PROJECT_PRODUCTION_URL']
     return {

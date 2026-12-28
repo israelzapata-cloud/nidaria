@@ -49,7 +49,7 @@ export function ShopLayout() {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-2 sm:px-6 lg:h-18">
           <button type="button" className="btn min-h-11 gap-2 px-2.5 lg:hidden" onClick={() => setMenu(true)}><Menu size={21} />Menú</button>
           <Link to="/" className="flex min-h-11 items-center max-lg:absolute max-lg:left-1/2 max-lg:-translate-x-1/2 lg:mr-auto" aria-label={`${s.storeName}, inicio`}>
-            <img src="/marca/logo.svg" alt="" width="874" height="200" className="h-6 w-auto sm:h-7" />
+            <img src="/marca/logo.svg" alt="" width="874" height="200" className={`h-6 w-auto transition-[filter] duration-300 sm:h-7 ${over ? 'brightness-0 invert' : ''}`} />
           </Link>
           <nav className="mx-auto hidden gap-8 lg:flex" aria-label="Categorías">
             <Link to="/tienda" className={link} aria-current={at('')}>Todo</Link>

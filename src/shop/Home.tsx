@@ -7,31 +7,11 @@ import { browse, BUDGETS, NO_FILTERS } from '../lib/catalog.ts'
 import { discountPct, totalStock } from '../lib/pricing.ts'
 import { cop } from '../lib/util.ts'
 import { Photo, Scene } from '../ui/ui.tsx'
+import { Carousel, Cutout, LOOKS } from './Carousel.tsx'
 import { ProductGrid } from './ProductCard.tsx'
 import type { PolicyKey, ShopContext } from './ShopLayout.tsx'
 
 const WRAP = 'mx-auto max-w-7xl px-4 sm:px-6'
-
-function Hero() {
-  const { settings: s } = useDB()
-  return (
-    <section className="relative isolate flex flex-col overflow-hidden lg:min-h-[min(56rem,100svh)] lg:justify-center">
-      <div className="relative aspect-[1/1.02] w-full lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto">
-        <Scene name="portada" phone eager className="foto-portada absolute inset-0 size-full object-cover object-[50%_100%] lg:object-[72%_70%]" />
-        <div className="llama absolute top-[42%] left-[4%] size-[52vw] lg:top-[34%] lg:left-[30%] lg:size-[38vw]" aria-hidden="true" />
-        <div className="velo-portada absolute inset-0" />
-      </div>
-      <div className={`${WRAP} relative -mt-14 w-full pb-12 lg:mt-0 lg:pt-20 lg:pb-24`}>
-        <h1 className="max-w-[11ch] text-[clamp(2.9rem,12.6vw,4.4rem)] text-nube lg:text-[clamp(4rem,6.1vw,6.4rem)]">{s.tagline}</h1>
-        <p className="mt-4 max-w-md text-lg text-nube/85 lg:max-w-xs lg:text-xl">{s.announcement}</p>
-        <div className="mt-7 flex gap-3 lg:max-w-xs lg:flex-col">
-          <Link to="/tienda" className="btn neu-vino min-h-13 flex-1 px-4 text-lg whitespace-nowrap lg:min-h-14">Ver la tienda</Link>
-          <a href="#presupuesto" className="btn neu min-h-13 flex-1 px-4 text-lg whitespace-nowrap lg:min-h-14">Elegir un regalo</a>
-        </div>
-      </div>
-    </section>
-  )
-}
 
 /** Lo que la gente pregunta antes de comprar. Sale de Ajustes: si allí cambia, aquí también. */
 function Facts({ openPolicy }: { openPolicy: (k: PolicyKey) => void }) {
@@ -45,7 +25,7 @@ function Facts({ openPolicy }: { openPolicy: (k: PolicyKey) => void }) {
     s.policies.exchanges.trim() && [<RefreshCw />, 'Cambios sin enredos', 'Mira cómo funcionan', 'exchanges'],
   ] as (false | '' | undefined | [ReactNode, string, string, PolicyKey])[]).filter((x) => !!x)
   return (
-    <section aria-label="Entregas, pagos y cambios" className="border-y border-white/8 bg-tinto">
+    <section aria-label="Entregas, pagos y cambios" className="relative z-10 -mt-9 overflow-hidden rounded-t-[2.25rem] border-b border-white/8 bg-tinto lg:-mt-12 lg:rounded-t-[3rem]">
       <ul className="mx-auto grid max-w-7xl grid-cols-2 lg:grid-cols-4">
         {facts.map(([icon, title, text, policy]) => (
           <li key={title} className="border-white/8 not-first:border-l max-lg:odd:border-l-0 max-lg:nth-[n+3]:border-t">
@@ -67,14 +47,19 @@ function Aisles({ open }: { open: Product[] }) {
   const { categories } = useDB(), promo = open.filter((p) => discountPct(p) > 0), top = Math.max(0, ...promo.map((p) => discountPct(p)))
   const tiles = categories.filter((c) => !c.adult).map((c) => {
     const items = open.filter((p) => p.category === c.id)
-    return { to: `/tienda?cat=${c.id}`, title: c.name, text: `${items.length} ${items.length === 1 ? 'producto' : 'productos'}`, photo: items.find((p) => p.id === COVER[c.id]) ?? items[0] }
+    return { id: c.id, to: `/tienda?cat=${c.id}`, title: c.name, text: `${items.length} ${items.length === 1 ? 'producto' : 'productos'}`, photo: items.find((p) => p.id === COVER[c.id]) ?? items[0] }
   }).filter((t) => t.photo)
-  if (promo.length) tiles.splice(5, 0, { to: '/tienda?promo=1', title: 'Promociones', text: `Hasta ${top}% menos`, photo: promo.find((p) => p.id === '059') ?? promo[0] })
+  if (promo.length) tiles.splice(5, 0, { id: 'promo', to: '/tienda?promo=1', title: 'Promociones', text: `Hasta ${top}% menos`, photo: promo.find((p) => p.id === '059') ?? promo[0] })
   return (
     <section className={`${WRAP} pt-20 lg:pt-28`} aria-labelledby="pasillos">
       <h2 id="pasillos" className="text-4xl sm:text-5xl lg:text-6xl">¿Qué buscas hoy?</h2>
       <div className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-4 lg:mt-10 lg:auto-rows-[25rem] lg:grid-cols-12">
-        {tiles.map((t, i) => (
+        {tiles.map((t, i) => LOOKS[t.id] || t.id === 'promo' ? (
+          <Link key={t.to} to={t.to} style={{ background: LOOKS[t.id]?.color ?? 'var(--color-vino)' }} className={`asoma pasillo group relative isolate aspect-[4/5] overflow-hidden rounded-card ${SPAN[i] ?? 'lg:col-span-4 lg:aspect-auto'} ${SPAN[i]?.includes('col-span-2') ? '' : 'lg:aspect-auto'} ${t.id === 'promo' ? 'text-tinto' : 'text-nube'}`}>
+            <span className="relative z-10 block p-4 sm:p-6"><span className="block font-display text-[1.7rem] leading-none font-bold sm:text-4xl lg:text-5xl">{t.title}</span><span className="mt-1.5 block lg:text-lg">{t.text}</span></span>
+            <Cutout name={t.id === 'promo' ? 'f-mono' : t.id} size={LOOKS[t.id]?.size} small className={`pasillo-foto ${t.id === 'promo' ? 'pasillo-mono' : ''}`} />
+          </Link>
+        ) : (
           <Link key={t.to} to={t.to} className={`asoma velo-abajo group relative isolate aspect-[4/5] overflow-hidden rounded-card bg-capa ${SPAN[i] ?? 'lg:col-span-4 lg:aspect-auto'} ${SPAN[i]?.includes('col-span-2') ? '' : 'lg:aspect-auto'}`}>
             <span className="absolute inset-0 -z-10 transition-transform duration-900 ease-suave group-hover:scale-[1.045]"><Photo src={t.photo!.images[0]} alt="" sizes={i === 0 || i === 5 ? '(min-width:1024px) 42vw, 100vw' : '(min-width:1024px) 33vw, 50vw'} className="asoma-foto size-full object-[50%_62%]" /></span>
             <span className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5"><span className="block font-display text-2xl leading-tight font-semibold text-nube sm:text-3xl">{t.title}</span><span className="block text-nube/80">{t.text}</span></span>
@@ -142,8 +127,9 @@ function Delivery({ s, openPolicy }: { s: Settings; openPolicy: (k: PolicyKey) =
 const IDEAS = ['Un regalo de menos de $50.000', '¿Qué hay en promoción?', '¿Cuánto cuesta el envío?']
 const Ask = ({ openChat }: { openChat: (q?: string) => void }) => (
   <section className={`${WRAP} pt-24 lg:pt-36`} aria-labelledby="asistente">
-    <div className="rounded-card bg-alta px-5 py-9 sm:p-12 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14 lg:p-16">
-      <div><h2 id="asistente" className="text-4xl sm:text-5xl">¿No sabes qué regalar?</h2><p className="mt-4 max-w-md text-lg text-humo">Pregúntale al asistente de la tienda. Conoce los productos, los precios y los envíos.</p></div>
+    <div className="relative isolate overflow-hidden rounded-card bg-[#2c6b55] px-5 py-9 sm:p-12 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14 lg:p-16">
+      <Cutout name="f-galleta" className="absolute -bottom-16 -left-14 -z-10 w-44 max-lg:hidden lg:-bottom-20 lg:w-60" />
+      <div><h2 id="asistente" className="text-4xl text-nube sm:text-5xl">¿No sabes qué regalar?</h2><p className="mt-4 max-w-md text-lg text-nube/90 lg:pb-24">Pregúntale al asistente de la tienda. Conoce los productos, los precios y los envíos.</p></div>
       <div className="mt-7 flex flex-col gap-2.5 lg:mt-0">
         {IDEAS.map((q) => <button key={q} type="button" onClick={() => openChat(q)} className="btn neu min-h-14 justify-start text-left text-[1.05rem]">{q}</button>)}
         <button type="button" onClick={() => openChat()} className="btn neu-vino min-h-14">Escribir otra pregunta</button>
@@ -158,7 +144,7 @@ export function Home() {
   const promo = open.filter((p) => discountPct(p) > 0).slice(0, 4), fresh = open.filter((p) => p.isNew).slice(0, 4)
   return (
     <>
-      <Hero />
+      <Carousel />
       <Facts openPolicy={openPolicy} />
       <Aisles open={open} />
       {fresh.length > 0 && <Row title="Recién llegados" to="/tienda?nuevo=1" items={fresh} />}
