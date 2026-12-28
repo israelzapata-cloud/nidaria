@@ -112,6 +112,10 @@ function Footer({ openPolicy }: { openPolicy: (k: PolicyKey) => void }) {
           <img src="/marca/logo.svg" alt={s.storeName} width="874" height="200" className="h-10 w-auto" loading="lazy" />
           <p className="mt-4 max-w-sm text-nube/80">{s.tagline}. {s.announcement}.</p>
           <p className="mt-2 max-w-sm text-sm text-nube/65">Tienda de demostración. La marca y los productos son inventados, y las fotos se hicieron por computador.</p>
+          <p className="mt-2 max-w-sm text-xs text-nube/65">
+            Página diseñada y desarrollada por Israel Antonio Zapata Morales ·{' '}
+            <a href="mailto:israel.zapata@correounivalle.edu.co" className="-my-1 inline-block py-1 underline decoration-nube/30 underline-offset-2 hover:text-nube">israel.zapata@correounivalle.edu.co</a>
+          </p>
           <div className="mt-6 flex gap-3">{social('instagram', 'Instagram', <InstagramIcon />)}{social('tiktok', 'TikTok', <TikTokIcon />)}</div>
         </div>
         <div className="flex flex-col items-start">
