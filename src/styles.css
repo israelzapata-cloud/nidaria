@@ -94,7 +94,7 @@
   /* La foto llena la casilla y se apaga hacia el nombre. */
   .velo-abajo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(5 14 13 / 0.92) 0, rgb(5 14 13 / 0.62) 22%, rgb(5 14 13 / 0.08) 55%, transparent); }
   /* Portada: un carrusel en el que cada categoría trae su color. `--u` es la unidad del dibujo; `--cy`, la altura del centro. */
-  .carrusel { --u: min(100vw / 620, 100svh / 1180); --cy: 31svh; --ancho: 580; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: max(100svh, 41rem); padding-bottom: calc(6.6rem + var(--abajo)); background: var(--c); color: var(--color-nube); touch-action: pan-y; user-select: none; }
+  .carrusel { --alto: max(100svh, 41rem); --u: min(100vw / 620, var(--alto) / 1220); --cy: calc(var(--alto) * 0.34); --ancho: 590; --k: 0.82; --ax: 0.72; --ay: 105; --alza: 205; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: var(--alto); padding-bottom: calc(8rem + var(--abajo)); background: var(--c); color: var(--color-nube); touch-action: pan-y; user-select: none; }
   .lamina { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
   .lamina[data-estado='espera'] { visibility: hidden; }
   .lamina[data-estado='sale'] { z-index: -2; }
@@ -104,7 +104,7 @@
   [data-estado='entra'] > .capa { animation: capa-entra 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
   [data-estado='sale'] > .capa { animation: capa-sale 0.95s cubic-bezier(0.65, 0, 0.2, 1) both; }
   [data-estado='primera'] > .capa { animation: capa-sube 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .palabra { position: absolute; left: 50%; top: calc(var(--cy) - 45 * var(--u)); translate: -50% -52%; font-family: var(--font-display); font-weight: 800; font-size: calc(min(var(--ancho) / var(--em), 440) * var(--u)); line-height: 1; letter-spacing: -0.045em; white-space: nowrap; color: var(--color-nube); }
+  .palabra { position: absolute; left: 50%; top: calc(var(--cy) - var(--alza) * var(--u)); translate: -50% -52%; font-family: var(--font-display); font-weight: 800; font-size: calc(min(var(--ancho) / var(--em), 440) * var(--u)); line-height: 1; letter-spacing: -0.045em; white-space: nowrap; color: var(--color-nube); }
   .producto { position: absolute; left: 50%; bottom: calc(100% - var(--cy) - 270 * var(--u)); translate: -50% 0; width: auto; max-width: none; }
   .sombra { position: absolute; left: 50%; top: calc(var(--cy) + 270 * var(--u)); height: calc(70 * var(--u)); translate: -50% -62%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.14) 60%, transparent); }
   .adorno { position: absolute; margin: 0; transform: translate(-50%, -50%); animation: flota 4.6s ease-in-out infinite alternate; }
@@ -112,20 +112,22 @@
   .carrusel-texto { display: flex; flex-direction: column-reverse; gap: 1rem; padding-inline: 1rem; animation: capa-sube 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
   .ficha { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; }
   .ficha > * { animation: capa-sube 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both; }
-  .carrusel-control { position: absolute; inset-inline: 0.4rem; bottom: calc(6.6rem + var(--abajo) - 3.4rem - 0.35rem); display: flex; align-items: center; justify-content: space-between; }
+  .carrusel-control { position: absolute; inset-inline: 0.4rem; bottom: calc(4.6rem + var(--abajo)); display: flex; align-items: center; justify-content: space-between; }
   .pestana { position: relative; min-height: 2.75rem; padding-inline: 0.55rem; font-weight: 560; font-size: 0.95rem; }
   .pestana::after { content: ''; position: absolute; inset: auto 0.55rem 0.45rem; height: 2px; border-radius: 2px; background: currentColor; scale: 0 1; transition: scale 0.45s cubic-bezier(0.65, 0, 0.35, 1); }
   .pestana[aria-pressed='true']::after { scale: 1; }
   @media (min-width: 64rem) {
-    .carrusel { --u: min(100vw / 1440, 100svh / 900); --cy: 43svh; --ancho: 1290; min-height: max(100svh, 38rem); padding-bottom: 8.2rem; }
+    .carrusel { --alto: max(100svh, 38rem); --u: min(100vw / 1440, var(--alto) / 900); --cy: calc(var(--alto) * 0.43); --ancho: 1290; --k: 1; --ax: 1; --ay: 0; --alza: 92; padding-bottom: 8.2rem; }
     .adorno-lejos { display: block; }
     .carrusel-texto { flex-direction: row; align-items: flex-end; justify-content: space-between; width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 1.5rem; }
     .ficha { display: block; text-align: right; max-width: 18rem; padding: 0; }
     .carrusel-control { inset-inline: auto; left: 50%; translate: -50% 0; bottom: 4rem; gap: 0.5rem; }
     .pestana { padding-inline: 0.9rem; font-size: 1.05rem; } .pestana::after { inset-inline: 0.9rem; }
   }
+  /* Celulares bajitos o acostados: el dibujo se encoge para dejarle sitio al texto. */
+  @media (max-width: 63.99rem) and (max-height: 44rem) { .carrusel { --u: calc(var(--alto) / 1450); --cy: calc(var(--alto) * 0.31); } .aviso { display: none; } }
   /* Categorías: el producto se asoma sobre su color y crece al pasar por encima. */
-  .pasillo-foto { position: absolute; right: 50%; bottom: -7%; translate: 50% 0; width: auto; height: 68%; max-width: none; transform-origin: 50% 100%; transition: scale 0.7s var(--ease-suave), rotate 0.7s var(--ease-suave); }
+  .pasillo-foto { position: absolute; right: 50%; bottom: -5%; translate: 50% 0; width: auto; height: 68%; max-width: none; transform-origin: 50% 100%; transition: scale 0.7s var(--ease-suave), rotate 0.7s var(--ease-suave); }
   .pasillo:hover .pasillo-foto { scale: 1.06; rotate: -2deg; }
   .pasillo-mono { height: 58%; bottom: 6%; rotate: 6deg; }
   @media (min-width: 64rem) { .pasillo-foto { right: 7%; translate: 0 0; height: 78%; } .pasillo-mono { height: 62%; } }

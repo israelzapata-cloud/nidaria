@@ -55,7 +55,7 @@ function Aisles({ open }: { open: Product[] }) {
       <h2 id="pasillos" className="text-4xl sm:text-5xl lg:text-6xl">¿Qué buscas hoy?</h2>
       <div className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-4 lg:mt-10 lg:auto-rows-[25rem] lg:grid-cols-12">
         {tiles.map((t, i) => LOOKS[t.id] || t.id === 'promo' ? (
-          <Link key={t.to} to={t.to} style={{ background: LOOKS[t.id]?.color ?? 'var(--color-vino)' }} className={`asoma pasillo group relative isolate aspect-[4/5] overflow-hidden rounded-card ${SPAN[i] ?? 'lg:col-span-4 lg:aspect-auto'} ${SPAN[i]?.includes('col-span-2') ? '' : 'lg:aspect-auto'} ${t.id === 'promo' ? 'text-tinto' : 'text-nube'}`}>
+          <Link key={t.to} to={t.to} style={{ background: LOOKS[t.id]?.color ?? 'var(--color-coral)' }} className={`asoma pasillo group relative isolate aspect-[4/5] overflow-hidden rounded-card ${SPAN[i] ?? 'lg:col-span-4 lg:aspect-auto'} ${SPAN[i]?.includes('col-span-2') ? '' : 'lg:aspect-auto'} ${t.id === 'promo' ? 'text-tinto' : 'text-nube'}`}>
             <span className="relative z-10 block p-4 sm:p-6"><span className="block font-display text-[1.7rem] leading-none font-bold sm:text-4xl lg:text-5xl">{t.title}</span><span className="mt-1.5 block lg:text-lg">{t.text}</span></span>
             <Cutout name={t.id === 'promo' ? 'f-mono' : t.id} size={LOOKS[t.id]?.size} small className={`pasillo-foto ${t.id === 'promo' ? 'pasillo-mono' : ''}`} />
           </Link>

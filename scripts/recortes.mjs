@@ -19,5 +19,7 @@ for (const name of names) {
     const im = sharp(data).resize(Math.round(info.width * k * (name.startsWith('f-') ? 0.7 : 1)))
     await Promise.all([im.clone().avif({ quality: 60, effort: 6 }).toFile(`public/recortes/${name}${s}.avif`), im.clone().webp({ quality: 80, effort: 5 }).toFile(`public/recortes/${name}${s}.webp`)])
   }
+  // Los adornos de lejos van desenfocados desde la foto: hacerlo en el navegador frenaba el movimiento.
+  if (name.startsWith('f-')) await sharp(data).extend({ top: 40, bottom: 40, left: 40, right: 40, background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer().then((b) => sharp(b).blur(11).resize(300).toBuffer()).then((b) => Promise.all([sharp(b).avif({ quality: 50 }).toFile(`public/recortes/${name}-lejos.avif`), sharp(b).webp({ quality: 70 }).toFile(`public/recortes/${name}-lejos.webp`)]))
 }
 console.log(JSON.stringify(sizes))

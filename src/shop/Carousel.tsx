@@ -7,16 +7,16 @@ import { Price } from '../ui/ui.tsx'
 
 /**
  * Portada: cada categoría llena la pantalla con su color, con su nombre gigante detrás de un producto.
- * Medidas en `--u`, la unidad del dibujo (1440 × 900 en computador). Adornos: [recorte, x, y, ancho, giro, desenfoque], desde el centro.
+ * Medidas en `--u`, la unidad del dibujo (1440 × 900 en computador). Adornos: [recorte, x, y, ancho, giro, lejos], desde el centro. Los de lejos usan la foto ya desenfocada.
  */
-type Extra = [name: string, x: number, y: number, w: number, turn: number, blur?: number]
+type Extra = [name: string, x: number, y: number, w: number, turn: number, far?: true]
 interface Look { product: string; color: string; size: [w: number, h: number]; tall: number; /** Ancho de la palabra, en veces el tamaño de su letra. */ word: number; extras: Extra[] }
 export const LOOKS: Record<string, Look> = {
-  regalos: { product: '059', color: '#2c6b55', size: [852, 688], tall: 470, word: 3.92, extras: [['f-galleta', -395, 95, 128, 0], ['f-mono', 385, -205, 170, 8], ['f-galleta2', 420, 130, 104, 10], ['f-galleta', -640, -215, 190, 30, 7]] },
-  tazas: { product: '100', color: '#a35c1e', size: [790, 717], tall: 455, word: 2.83, extras: [['f-cafe', -390, -170, 120, 0], ['f-galleta2', -400, 135, 138, -6], ['f-cafe', 405, 95, 108, 70], ['f-galleta', 640, -230, 180, 0, 7]] },
-  velas: { product: '099', color: '#6b5ca0', size: [726, 916], tall: 500, word: 2.7, extras: [['f-lavanda', -365, 60, 170, -14], ['f-lavanda2', 370, -70, 180, 10], ['f-lavanda', 640, 120, 250, 40, 7]] },
-  materas: { product: '053', color: '#b04a32', size: [540, 1144], tall: 610, word: 4.1, extras: [['f-suculenta', -345, 120, 150, 0], ['f-hoja', 350, -165, 175, 0], ['f-suculenta', 370, 175, 96, 40], ['f-hoja', -640, -200, 270, 150, 7]] },
-  hogar: { product: '057', color: '#2a6585', size: [560, 1124], tall: 620, word: 2.85, extras: [['f-corcho', -355, 145, 142, -8], ['f-flor', -360, -185, 150, -20], ['f-hoja2', 355, -20, 118, 24], ['f-flor', 640, 140, 250, 60, 7]] },
+  regalos: { product: '059', color: '#2c6b55', size: [852, 688], tall: 405, word: 3.92, extras: [['f-galleta', -400, 55, 128, 0], ['f-mono', 385, -205, 170, 8], ['f-galleta2', 420, 130, 104, 10], ['f-galleta', -715, -150, 230, 30, true]] },
+  tazas: { product: '100', color: '#a35c1e', size: [790, 717], tall: 425, word: 2.83, extras: [['f-cafe', -390, -170, 120, 0], ['f-galleta2', -400, 70, 138, -6], ['f-cafe', 405, 95, 108, 70], ['f-galleta', 640, -230, 220, 0, true]] },
+  velas: { product: '099', color: '#6b5ca0', size: [726, 916], tall: 480, word: 2.7, extras: [['f-lavanda', -375, 20, 170, -14], ['f-lavanda2', 370, -70, 180, 10], ['f-lavanda', 640, 120, 290, 40, true]] },
+  materas: { product: '053', color: '#b04a32', size: [540, 1144], tall: 610, word: 4.1, extras: [['f-suculenta', -355, 75, 150, 0], ['f-hoja', 350, -165, 175, 0], ['f-suculenta', 370, 175, 96, 40], ['f-hoja', -640, -200, 310, 150, true]] },
+  hogar: { product: '057', color: '#2a6585', size: [560, 1124], tall: 620, word: 2.85, extras: [['f-corcho', -370, 75, 142, -8], ['f-flor', -360, -185, 150, -20], ['f-hoja2', 355, -20, 118, 24], ['f-flor', 640, 140, 290, 60, true]] },
 }
 
 /** Producto sin fondo. `small` baja la versión liviana. */
@@ -24,10 +24,10 @@ export const Cutout = ({ name, size, small, eager, className, style }: { name: s
   const one = name.startsWith('f-')
   const src = (ext: string) => one ? `/recortes/${name}.${ext}` : undefined, set = (ext: string) => one ? undefined : small ? `/recortes/${name}-m.${ext}` : `/recortes/${name}.${ext}`
   return (
-    <picture>
+    <picture className="contents">
       {!one && !small && <source media="(max-width: 63.99rem)" type="image/avif" srcSet={`/recortes/${name}-m.avif`} />}
       <source type="image/avif" srcSet={src('avif') ?? set('avif')} />
-      <img src={src('webp') ?? set('webp')} alt="" width={size?.[0]} height={size?.[1]} draggable={false} decoding="async" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} className={className} style={style} />
+      <img src={src('webp') ?? set('webp')} alt="" width={size?.[0]} height={size?.[1]} draggable={false} decoding={eager ? 'sync' : 'async'} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager && !one ? 'high' : undefined} className={className} style={style} />
     </picture>
   )
 }
@@ -75,15 +75,15 @@ export function Carousel() {
       {slides.map(({ id, name, look }, i) => (i === at || i === prev || all) && (
         <div key={id} aria-hidden="true" data-estado={i === at ? (prev < 0 ? 'primera' : 'entra') : i === prev ? 'sale' : 'espera'} className="lamina" style={{ background: look.color, '--em': look.word } as CSSProperties}>
           <div className="capa capa-palabra"><span className="palabra">{name}</span></div>
-          <div className="capa capa-producto"><span className="sombra" style={{ width: `calc(${look.tall * look.size[0] / look.size[1] * 1.1} * var(--u))` }} /><Cutout name={id} size={look.size} eager={i === 0} className="producto" style={{ height: `calc(${look.tall} * var(--u))` }} /></div>
-          <div className="capa capa-adornos">{look.extras.map(([f, x, y, w, turn, blur], k) => <span key={k} className={`adorno ${blur ? 'adorno-lejos' : ''}`} style={{ left: `calc(50% + ${x} * var(--u))`, top: `calc(var(--cy) + ${y} * var(--u))`, width: `calc(${w} * var(--u))`, rotate: `${turn}deg`, filter: blur ? `blur(calc(${blur} * var(--u)))` : undefined, animationDelay: `${-k * 1.3}s` }}><Cutout name={f} eager={i === 0} className="h-auto w-full" /></span>)}</div>
+          <div className="capa capa-producto"><span className="sombra" style={{ width: `calc(${look.tall * look.size[0] / look.size[1] * 1.1} * var(--k) * var(--u))` }} /><Cutout name={id} size={look.size} eager className="producto" style={{ height: `calc(${look.tall} * var(--k) * var(--u))` }} /></div>
+          <div className="capa capa-adornos">{look.extras.map(([f, x, y, w, turn, far], k) => <span key={k} className={`adorno ${far ? 'adorno-lejos' : ''}`} style={{ left: `calc(50% + ${x} * var(--ax) * var(--u))`, top: `calc(var(--cy) + (${y} + var(--ay)) * var(--u))`, width: `calc(${w} * var(--u))`, rotate: `${turn}deg`, animationDelay: `${-k * 1.3}s` }}><Cutout name={far ? `${f}-lejos` : f} eager className="h-auto w-full" /></span>)}</div>
         </div>
       ))}
 
       <div className="carrusel-texto">
         <div className="max-w-sm">
-          <h1 className="text-[clamp(1.85rem,7.8vw,2.3rem)] text-nube lg:text-[clamp(2.1rem,2.9vw,2.9rem)]">{s.tagline}</h1>
-          <p className="mt-2 text-nube lg:mt-3 lg:text-lg">{s.announcement}</p>
+          <h1 className="text-[clamp(1.85rem,7.8vw,2.3rem)] text-nube lg:max-w-[12ch] lg:text-[clamp(2.1rem,2.9vw,2.9rem)]">{s.tagline}</h1>
+          <p className="aviso mt-2 text-nube lg:mt-3 lg:text-lg">{s.announcement}</p>
           <div className="mt-4 flex gap-2.5 lg:mt-5">
             <Link to="/tienda" className="btn neu-vino flex-1 px-4 whitespace-nowrap lg:flex-none lg:px-6">Ver la tienda</Link>
             <a href="#presupuesto" className="btn flex-1 border border-nube/60 px-4 whitespace-nowrap text-nube transition-colors hover:bg-nube/12 lg:flex-none lg:px-6">Elegir un regalo</a>
@@ -91,7 +91,7 @@ export function Carousel() {
         </div>
         {now && <Link key={now.id} to={`/producto/${now.p.id}`} className="ficha group text-nube">
           <span className="block font-display text-xl leading-tight font-semibold lg:text-3xl">{now.p.name}</span>
-          <span className="[&_*]:text-nube! lg:mt-1 lg:block lg:text-xl"><Price product={now.p} /></span>
+          <span className="[&_*]:text-nube! lg:mt-1 lg:block lg:text-xl lg:[&>*]:justify-end"><Price product={now.p} /></span>
           <span className="enlace mt-2 hidden decoration-nube! group-hover:text-nube lg:inline-block">Ver producto</span>
         </Link>}
       </div>
